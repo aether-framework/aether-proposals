@@ -75,6 +75,7 @@ import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -828,7 +829,9 @@ class AgentParityTest {
         }
 
         /**
-         * Drops the agent's mark from every actor in a tree, and the values that are secrets or cursors.
+         * Drops the agent's mark from every actor in a tree, and the values that are secrets or cursors, and puts a
+         * project's deciders in one order: the server lists them by their ids, which differ between the sides, so
+         * the same deciders could otherwise come back in either order.
          *
          * @param node the tree, changed in place
          */
@@ -845,6 +848,13 @@ class AgentParityTest {
                 }
                 if (object.path("key").isString() && !object.path("key").asString().startsWith("$key")) {
                     object.put("key", "<secret>");
+                }
+                if (object.has("numberPrefix") && object.path("deciders") instanceof ArrayNode deciders) {
+                    final List<String> sorted = new ArrayList<>();
+                    deciders.forEach(decider -> sorted.add(decider.asString()));
+                    Collections.sort(sorted);
+                    deciders.removeAll();
+                    sorted.forEach(deciders::add);
                 }
             }
             final Iterator<JsonNode> children = node.iterator();
