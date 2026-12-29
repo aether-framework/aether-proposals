@@ -1,0 +1,207 @@
+/*
+ * Copyright (c) 2026 Splatgames.de Software and Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * The theme variables of Aether Proposals: the colors and the glass of the light theme on `:root` and of the dark theme
+ * on `.dark`, the type scale, and the overrides for people who ask for reduced transparency or more contrast. The
+ * material is prism glass; the one brand hue is lime.
+ *
+ * Color is spent on meaning, in two families that never stand in for each other:
+ *
+ * - lime (`--primary`, `--ring`, `--accent-text`, `--wash`): you, here, go. The one filled primary button of a view
+ *   (lime with deep olive text), focus, the current place, links and quoted passages. Lime itself is never text on a
+ *   light ground: there moss carries the text and the focus, by night a light lime;
+ * - state (`--state-*`): where a proposal or a thread stands. Every state is shown with an icon and a word too, never
+ *   by its color alone. Each has a mark (icons and dots, at least 3:1) and a text color (at least 4.5:1).
+ *
+ * Contrast is measured on the solid glass (`--glass-solid`), as WCAG relative luminance:
+ *
+ * | Pair | Day (on #f5f8f6) | Night (on #0d0f0b) |
+ * |---|---|---|
+ * | foreground | 16.3:1 | 16.2:1 |
+ * | secondary text | 8.6:1 | 11.5:1 |
+ * | muted text | 5.3:1 | 7.2:1 |
+ * | accent text and focus ring (moss / light lime) | 4.58:1 | 12.5:1 |
+ * | text on the lime button (#2b3a00 on #a7c814) | 6.4:1 | 6.4:1 |
+ * | review text | 5.4:1 | 8.8:1 |
+ * | done text | 4.87:1 | 10.1:1 |
+ * | concern text / mark | 5.7:1 / 3.5:1 | 10.9:1 / 8.1:1 |
+ * | objection text | 6.1:1 | 7.8:1 |
+ * | field edge | 3.3:1 | 3.9:1 |
+ *
+ * The colors of code (`--tok-*`) are text on the code ground, the foreground at 5.5% over the solid glass; each keeps
+ * at least 4.5:1 there by day and by night, which `code-contrast.test.ts` checks. They are the only hues outside the
+ * two families, kept muted so code never outshouts lime or a state, and none is green.
+ */
+
+:root {
+  --radius: 0.625rem;
+
+  --background: #f1f4f2;
+  /* The ground of the glass background and its still gradient; the body carries them too (see index.css). */
+  --glass-ground: #e3e9e6;
+  --glass-still: linear-gradient(180deg, #eef2f0 0%, #e3e9e6 100%);
+  --foreground: #141a12;
+  --card: #fcfdfc;
+  --card-foreground: #141a12;
+  --primary: #a7c814;
+  --primary-foreground: #2b3a00;
+  --primary-hover: #b4d425;
+  --secondary: #e9eee9;
+  --secondary-foreground: #141a12;
+  --text-secondary: #3f4a3c;
+  --muted-foreground: #5f6b5b;
+  --border: rgb(20 30 10 / 0.1);
+  --field-edge: #848b80;
+  --ring: #607a06;
+  --accent-text: #607a06;
+  --wash: color-mix(in oklab, #a7c814 30%, transparent);
+  --wash-quiet: color-mix(in oklab, #a7c814 13%, transparent);
+
+  --glass-fill: rgb(250 252 251 / 0.7);
+  --glass-fill-strong: rgb(252 253 252 / 0.88);
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-rim: rgb(20 30 10 / 0.08);
+  --glass-shine: rgb(255 255 255 / 0.9);
+  --glass-hover: rgb(20 40 10 / 0.05);
+  --glass-selected: rgb(255 255 255 / 0.75);
+  --glass-band: rgb(255 255 255 / 0.45);
+  --glass-solid: #f5f8f6;
+  --glass-flat: #eff3f0;
+
+  --state-review: #535eb8;
+  --state-review-text: #535eb8;
+  --state-done: #207b58;
+  --state-done-text: #207b58;
+  --state-concern: #b77610;
+  --state-concern-text: #915200;
+  --state-objection: #b02a2d;
+  --state-objection-text: #b02a2d;
+  --state-review-wash: color-mix(in oklab, var(--state-review) 10%, transparent);
+  --state-review-edge: color-mix(in oklab, var(--state-review) 30%, transparent);
+
+  --tint-violet: #e3e6f3;
+  --tint-violet-ink: #3b4373;
+  --tint-teal: #dcece5;
+  --tint-teal-ink: #235446;
+  --tint-rose: #efe3ec;
+  --tint-rose-ink: #6a3a5e;
+  --tint-sand: #f1e6d6;
+  --tint-sand-ink: #6a4a1a;
+  --tint-olive: #e4ead2;
+  --tint-olive-ink: #3d4d0a;
+
+  --tok-keyword: #4b4fb0;
+  --tok-string: #855012;
+  --tok-number: #a1356b;
+  --tok-comment: #5c6858;
+  --tok-type: #17697d;
+  --tok-name: #3d4d0a;
+  --tok-punctuation: #4a5546;
+  --tok-operator: #4a5546;
+  --tok-annotation: #7a4a9e;
+  --tok-error: #b02a2d;
+}
+
+.dark {
+  --background: #0a0b09;
+  --glass-ground: #090a07;
+  --glass-still: linear-gradient(180deg, #0b0c09 0%, #11140b 60%, #1a2208 100%);
+  --foreground: #e9ece6;
+  --card: #121410;
+  --card-foreground: #e9ece6;
+  --primary: #a7c814;
+  --primary-foreground: #2b3a00;
+  --primary-hover: #b8d62a;
+  --secondary: #1a1d17;
+  --secondary-foreground: #e9ece6;
+  --text-secondary: #c4cabe;
+  --muted-foreground: #99a192;
+  --border: rgb(220 235 200 / 0.1);
+  --field-edge: #6b7466;
+  --ring: #c2dc4a;
+  --accent-text: #c2dc4a;
+  --wash: color-mix(in oklab, #a7c814 26%, transparent);
+  --wash-quiet: color-mix(in oklab, #a7c814 12%, transparent);
+
+  --glass-fill: rgb(16 18 13 / 0.66);
+  --glass-fill-strong: rgb(12 14 10 / 0.9);
+  --glass-edge: rgb(220 240 190 / 0.13);
+  --glass-rim: rgb(0 0 0 / 0.4);
+  --glass-shine: rgb(230 245 210 / 0.1);
+  --glass-hover: rgb(220 240 200 / 0.06);
+  --glass-selected: rgb(220 240 200 / 0.1);
+  --glass-band: rgb(255 255 255 / 0.03);
+  --glass-solid: #0d0f0b;
+  --glass-flat: #10120d;
+
+  --state-review: #9dabf7;
+  --state-review-text: #9dabf7;
+  --state-done: #78cca5;
+  --state-done-text: #78cca5;
+  --state-concern: #e29936;
+  --state-concern-text: #efba64;
+  --state-objection: #fb8274;
+  --state-objection-text: #fb8274;
+  --state-review-wash: color-mix(in oklab, var(--state-review) 14%, transparent);
+  --state-review-edge: color-mix(in oklab, var(--state-review) 34%, transparent);
+
+  --tint-violet: #2a2e48;
+  --tint-violet-ink: #cdd2f6;
+  --tint-teal: #1d3530;
+  --tint-teal-ink: #b9e4d4;
+  --tint-rose: #3a2735;
+  --tint-rose-ink: #efc8e3;
+  --tint-sand: #3a2f1f;
+  --tint-sand-ink: #f0d8b4;
+  --tint-olive: #2b3313;
+  --tint-olive-ink: #dbe9a6;
+
+  --tok-keyword: #aab4ff;
+  --tok-string: #f0c48a;
+  --tok-number: #f3a3c8;
+  --tok-comment: #99a192;
+  --tok-type: #8fd3e0;
+  --tok-name: #dbe9a6;
+  --tok-punctuation: #c4cabe;
+  --tok-operator: #c4cabe;
+  --tok-annotation: #d4b3f0;
+  --tok-error: #fb8274;
+}
+
+:root {
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.125rem;
+  --text-post: 0.875rem;
+  --text-post--line-height: 1.3125rem;
+  --text-heading: 0.9375rem;
+  --text-heading--line-height: 1.25rem;
+  --text-reading: 1rem;
+  --text-reading--line-height: 1.625rem;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.75rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  .dark {
+    --glass-solid: var(--card);
+  }
+}

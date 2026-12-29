@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aether Proposals</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      Puts the theme on the page before its first paint; the application's own code runs only after it. It has to stay
+      in the head: once there is a body, a browser may paint it while a script still waits for the style sheet. The rules
+      are those of src/theme/theme.ts, whose test compares the two.
+    -->
+    <script>
+      (function () {
+        var stored = null;
+        try {
+          stored = window.localStorage.getItem("aether-proposals.theme");
+        } catch (blocked) {
+          // Storage is refused: the theme follows the operating system.
+        }
+        var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-BhlMBDYQ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CvZ8l9Lz.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

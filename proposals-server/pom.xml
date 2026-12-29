@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2026 Splatgames.de Software and Contributors
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.splatgames.aether.proposals</groupId>
+        <artifactId>proposals-parent</artifactId>
+        <version>0.1.0</version>
+    </parent>
+    <artifactId>proposals-server</artifactId>
+    <name>Aether Proposals Server</name>
+    <description>The Spring Boot jar: the API, the database and the browser application it serves.</description>
+
+    <properties>
+        <proposals.automatic.module.name>de.splatgames.aether.proposals.server</proposals.automatic.module.name>
+        <proposals.test.postgres.version>18.7.0</proposals.test.postgres.version>
+        <!-- Set by the platform profiles below; without a match the PostgreSQL tests are skipped with the reason. -->
+        <proposals.test.postgres.platform/>
+        <!-- The SHA-256 of the platform's .txz archive, checked before anything of it runs. -->
+        <proposals.test.postgres.sha256/>
+        <!--
+            The number of test JVMs side by side. Each has its own Spring contexts and its own PostgreSQL server,
+            takes up to about 1 GB with them, and keeps two or three processors busy. A JVM starts only when there is a
+            test class for it, so a small suite starts fewer.
+        -->
+        <proposals.test.forks>4</proposals.test.forks>
+        <!--
+            The Spring contexts a test JVM keeps open for its next classes. One is a whole server with its threads and
+            connections, and most are never used again; Spring would keep 32.
+        -->
+        <proposals.test.contexts>4</proposals.test.contexts>
+        <!-- The seeds of the seeded tests: a number, or "all" for the long run. -->
+        <proposals.seeds>6</proposals.seeds>
+        <!-- The test classes of the two runs: next to the sources, and with the finished jar. A list needs commas. -->
+        <proposals.tests>**/*Test.java</proposals.tests>
+        <proposals.tests.jar>**/*IT.java</proposals.tests.jar>
+        <!-- The jar plugin does not notice a file that is gone, or a changed module inside the finished jar. -->
+        <maven.jar.forceCreation>true</maven.jar.forceCreation>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.splatgames.aether.proposals</groupId>
+            <artifactId>proposals-web</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+        </dependency>
+        <!--
+            Accounts: Spring Security with browser sessions kept in the database, passkeys (WebAuthn) and sign-in
+            through external providers (OpenID Connect and OAuth 2.0).
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-session-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-webauthn</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+        </dependency>
+        <!-- The database: PostgreSQL only, its schema kept by Flyway. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- Mail by SMTP: the outbox hands its mails to the server named by spring.mail.*. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+        </dependency>
+        <!-- Stored documents and templates are migrated between format versions by Aether Datafixers. -->
+        <dependency>
+            <groupId>de.splatgames.aether.datafixers</groupId>
+            <artifactId>aether-datafixers-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>de.splatgames.aether.datafixers</groupId>
+            <artifactId>aether-datafixers-core</artifactId>
+        </dependency>
+        <!-- Markdown is rendered on the server, so every reader sees the same, escaped HTML. -->
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-gfm-tables</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-gfm-strikethrough</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-gfm-alerts</artifactId>
+        </dependency>
+        <!-- XINI code examples are highlighted and checked with XINI's own lexer and parser. -->
+        <dependency>
+            <groupId>de.splatgames.aether.xini</groupId>
+            <artifactId>xini-syntax</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.java-diff-utils</groupId>
+            <artifactId>java-diff-utils</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.modelcontextprotocol.sdk</groupId>
+            <artifactId>mcp-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.modelcontextprotocol.sdk</groupId>
+            <artifactId>mcp-json-jackson3</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.code-intelligence</groupId>
+            <artifactId>jazzer-junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <!-- META-INF/build-info.properties is the source of the version the server reports. -->
+                    <execution>
+                        <id>build-info</id>
+                        <goals>
+                            <goal>build-info</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!--
+                        A test JVM lives for a minute or two and spends it starting servers. The optimizing compiler
+                        does not speed that up, but takes the processors from the other test JVMs.
+                    -->
+                    <argLine>-Xmx768m -XX:+ExitOnOutOfMemoryError -XX:TieredStopAtLevel=1 -XX:+UseSerialGC</argLine>
+                    <includes>
+                        <include>${proposals.tests}</include>
+                    </includes>
+                    <forkCount>${proposals.test.forks}</forkCount>
+                    <reuseForks>true</reuseForks>
+                    <!--
+                        The slowest classes first, after the times of the last run, so that no test JVM is still busy
+                        with a long class when the others are done. Without that record the order is that of the files.
+                    -->
+                    <runOrder>balanced</runOrder>
+                    <systemPropertyVariables>
+                        <spring.test.context.cache.maxSize>${proposals.test.contexts}</spring.test.context.cache.maxSize>
+                        <proposals.test.postgres.root>${project.build.directory}/postgres</proposals.test.postgres.root>
+                        <proposals.test.postgres.sha256>${proposals.test.postgres.sha256}</proposals.test.postgres.sha256>
+                        <proposals.seeds>${proposals.seeds}</proposals.seeds>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <!-- Starts the finished jar, so it runs after packaging. -->
+                    <execution>
+                        <id>built-jar</id>
+                        <phase>integration-test</phase>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <includes combine.self="override">
+                                <include>${proposals.tests.jar}</include>
+                            </includes>
+                            <failIfNoTests>true</failIfNoTests>
+                            <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
+                            <systemPropertyVariables>
+                                <proposals.built.jar>${project.build.directory}/${project.build.finalName}.jar</proposals.built.jar>
+                                <proposals.built.version>${project.version}</proposals.built.version>
+                                <proposals.web.skip>${proposals.web.skip}</proposals.web.skip>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- The PostgreSQL binaries for this machine, chosen by operating system and processor. -->
+        <profile>
+            <id>postgresql-linux-amd64</id>
+            <activation>
+                <os>
+                    <name>Linux</name>
+                    <arch>amd64</arch>
+                </os>
+            </activation>
+            <properties>
+                <proposals.test.postgres.platform>linux-amd64</proposals.test.postgres.platform>
+                <proposals.test.postgres.sha256>f726be3192195cda94f4c226fba26f7504ac3e93ad13b18e5599ce522732ffb8</proposals.test.postgres.sha256>
+            </properties>
+        </profile>
+        <profile>
+            <id>postgresql-linux-arm64</id>
+            <activation>
+                <os>
+                    <name>Linux</name>
+                    <arch>aarch64</arch>
+                </os>
+            </activation>
+            <properties>
+                <proposals.test.postgres.platform>linux-arm64v8</proposals.test.postgres.platform>
+                <proposals.test.postgres.sha256>ff304e4ecfc4c6189726cc817bdccc2a3c005c91b64ac82b22cf7f9491ef5f49</proposals.test.postgres.sha256>
+            </properties>
+        </profile>
+        <profile>
+            <id>postgresql-mac-amd64</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                    <arch>x86_64</arch>
+                </os>
+            </activation>
+            <properties>
+                <proposals.test.postgres.platform>darwin-amd64</proposals.test.postgres.platform>
+                <proposals.test.postgres.sha256>099e159be2077e597b6eabcf6373367fc9cea6adf7ac965a006c04b844dc6299</proposals.test.postgres.sha256>
+            </properties>
+        </profile>
+        <profile>
+            <id>postgresql-mac-arm64</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                    <arch>aarch64</arch>
+                </os>
+            </activation>
+            <properties>
+                <proposals.test.postgres.platform>darwin-arm64v8</proposals.test.postgres.platform>
+                <proposals.test.postgres.sha256>099e159be2077e597b6eabcf6373367fc9cea6adf7ac965a006c04b844dc6299</proposals.test.postgres.sha256>
+            </properties>
+        </profile>
+        <!--
+            Fetches the archive the tests unpack and start below target/postgres. It is no dependency and on no class
+            path. -DskipTests does not fetch it.
+        -->
+        <profile>
+            <id>postgresql-unpack</id>
+            <activation>
+                <os>
+                    <family>unix</family>
+                </os>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>unpack-postgresql</id>
+                                <phase>process-test-resources</phase>
+                                <goals>
+                                    <goal>unpack</goal>
+                                </goals>
+                                <configuration>
+                                    <skip>${skipTests}</skip>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>io.zonky.test.postgres</groupId>
+                                            <artifactId>embedded-postgres-binaries-${proposals.test.postgres.platform}</artifactId>
+                                            <version>${proposals.test.postgres.version}</version>
+                                            <includes>*.txz</includes>
+                                        </artifactItem>
+                                    </artifactItems>
+                                    <outputDirectory>${project.build.directory}/postgres/archive</outputDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

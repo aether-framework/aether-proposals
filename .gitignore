@@ -1,0 +1,26 @@
+# Pictures of other products' pages, only to look at
+research/references/
+
+# The agent kit's local state: the board, worktrees, run files and personal settings
+.claude/board/
+.claude/worktrees/
+.claude/run/
+.claude/settings.local.json
+*.kit-new
+
+.idea/
+*.iml
+target/
+node_modules/
+*.tsbuildinfo
+.env
+/temp/
+/dist/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+
+# The times of the last test run, which order the next one
+.surefire-*
+
+# The development PostgreSQL of scripts/dev-server.mjs, kept outside target/ so that mvn clean keeps it
+/.dev/

@@ -1,0 +1,37 @@
+name: ❓ Question
+description: You are stuck and the README did not get you unstuck.
+title: "[Question]: "
+labels: [ question, needs-triage ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: the [README](https://github.com/aether-framework/aether-proposals/blob/main/README.md) goes from
+        the first start to a running server, lists every setting, and says how to back up, restore and upgrade.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: What you are trying to do
+    validations:
+      required: true
+
+  - type: textarea
+    id: attempt
+    attributes:
+      label: What you tried
+      description: Steps, configuration, and what came out.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: docs
+    attributes:
+      label: Which part of the README you looked at
+      description: Naming the section that should have answered this is genuinely useful; it usually turns into a fix of the README.

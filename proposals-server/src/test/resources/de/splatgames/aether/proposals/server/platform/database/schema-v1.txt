@@ -1,0 +1,1500 @@
+relation account kind=r options= rls=false forced=false persistence=p
+relation account_identity kind=r options= rls=false forced=false persistence=p
+relation agent_token kind=r options= rls=false forced=false persistence=p
+relation decision kind=r options= rls=false forced=false persistence=p
+relation default_project kind=r options= rls=false forced=false persistence=p
+relation discussion kind=r options= rls=false forced=false persistence=p
+relation discussion_numbering kind=r options= rls=false forced=false persistence=p
+relation discussion_read kind=r options= rls=false forced=false persistence=p
+relation discussion_resolution kind=r options= rls=false forced=false persistence=p
+relation email_change kind=r options= rls=false forced=false persistence=p
+relation exchange_base kind=r options= rls=false forced=false persistence=p
+relation exchange_file kind=r options= rls=false forced=false persistence=p
+relation exchange_format kind=r options= rls=false forced=false persistence=p
+relation exchange_sync kind=r options= rls=false forced=false persistence=p
+relation instance_setting kind=r options= rls=false forced=false persistence=p
+relation invitation kind=r options= rls=false forced=false persistence=p
+relation mail_delivery_mode kind=r options= rls=false forced=false persistence=p
+relation mail_digest_item kind=r options= rls=false forced=false persistence=p
+relation mail_outbox kind=r options= rls=false forced=false persistence=p
+relation notification_counted kind=r options= rls=false forced=false persistence=p
+relation notification_delivery kind=r options= rls=false forced=false persistence=p
+relation notification_digest kind=r options= rls=false forced=false persistence=p
+relation notification_digest_failure kind=r options= rls=false forced=false persistence=p
+relation notification_entry kind=r options= rls=false forced=false persistence=p
+relation notification_event kind=r options= rls=false forced=false persistence=p
+relation notification_event_id_seq kind=S options= rls=false forced=false persistence=p
+relation notification_feed_key kind=r options= rls=false forced=false persistence=p
+relation notification_mail_guard kind=r options= rls=false forced=false persistence=p
+relation notification_settings kind=r options= rls=false forced=false persistence=p
+relation notification_subscription kind=r options= rls=false forced=false persistence=p
+relation password_link kind=r options= rls=false forced=false persistence=p
+relation position_post kind=r options= rls=false forced=false persistence=p
+relation post kind=r options= rls=false forced=false persistence=p
+relation post_addressed kind=r options= rls=false forced=false persistence=p
+relation post_moderation kind=r options= rls=false forced=false persistence=p
+relation post_version kind=r options= rls=false forced=false persistence=p
+relation project kind=r options= rls=false forced=false persistence=p
+relation project_decider kind=r options= rls=false forced=false persistence=p
+relation project_decider_change kind=r options= rls=false forced=false persistence=p
+relation project_member kind=r options= rls=false forced=false persistence=p
+relation proposal kind=r options= rls=false forced=false persistence=p
+relation proposal_author kind=r options= rls=false forced=false persistence=p
+relation proposal_position kind=r options= rls=false forced=false persistence=p
+relation proposal_search kind=r options= rls=false forced=false persistence=p
+relation proposal_seen kind=r options= rls=false forced=false persistence=p
+relation recovery_code kind=r options= rls=false forced=false persistence=p
+relation registration kind=r options= rls=false forced=false persistence=p
+relation review_extension kind=r options= rls=false forced=false persistence=p
+relation review_round kind=r options= rls=false forced=false persistence=p
+relation revision kind=r options= rls=false forced=false persistence=p
+relation saved_view kind=r options= rls=false forced=false persistence=p
+relation saved_view_counter kind=r options= rls=false forced=false persistence=p
+relation secret_key_check kind=r options= rls=false forced=false persistence=p
+relation security_event kind=r options= rls=false forced=false persistence=p
+relation security_event_id_seq kind=S options= rls=false forced=false persistence=p
+relation sign_in_provider kind=r options= rls=false forced=false persistence=p
+relation spring_session kind=r options= rls=false forced=false persistence=p
+relation spring_session_attributes kind=r options= rls=false forced=false persistence=p
+relation template_version kind=r options= rls=false forced=false persistence=p
+relation totp_secret kind=r options= rls=false forced=false persistence=p
+relation trail_entry kind=r options= rls=false forced=false persistence=p
+relation user_credentials kind=r options= rls=false forced=false persistence=p
+relation user_entities kind=r options= rls=false forced=false persistence=p
+column account.001 id uuid NOT NULL storage=p compression=- statistics=-
+column account.002 username character varying(32) NOT NULL storage=x compression=- statistics=-
+column account.003 display_name character varying(100) NOT NULL storage=x compression=- statistics=-
+column account.004 email character varying(254) storage=x compression=- statistics=-
+column account.005 password_hash character varying(255) storage=x compression=- statistics=-
+column account.006 instance_role character varying(16) NOT NULL storage=x compression=- statistics=-
+column account.007 state character varying(16) NOT NULL storage=x compression=- statistics=-
+column account.008 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column account.009 last_sign_in_at timestamp with time zone storage=p compression=- statistics=-
+column account.010 version bigint NOT NULL storage=p compression=- statistics=-
+column account_identity.001 id uuid NOT NULL storage=p compression=- statistics=-
+column account_identity.002 account_id uuid NOT NULL storage=p compression=- statistics=-
+column account_identity.003 provider_id uuid NOT NULL storage=p compression=- statistics=-
+column account_identity.004 issuer character varying(500) NOT NULL storage=x compression=- statistics=-
+column account_identity.005 subject character varying(255) NOT NULL storage=x compression=- statistics=-
+column account_identity.006 shown_name character varying(254) storage=x compression=- statistics=-
+column account_identity.007 connected_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column account_identity.008 last_used_at timestamp with time zone storage=p compression=- statistics=-
+column agent_token.001 id uuid NOT NULL storage=p compression=- statistics=-
+column agent_token.002 account_id uuid NOT NULL storage=p compression=- statistics=-
+column agent_token.003 name character varying(60) NOT NULL storage=x compression=- statistics=-
+column agent_token.004 scope character varying(8) NOT NULL storage=x compression=- statistics=-
+column agent_token.005 token_hash character(64) NOT NULL storage=x compression=- statistics=-
+column agent_token.006 hint character varying(8) NOT NULL storage=x compression=- statistics=-
+column agent_token.007 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column agent_token.008 expires_at timestamp with time zone storage=p compression=- statistics=-
+column agent_token.009 last_used_at timestamp with time zone storage=p compression=- statistics=-
+column agent_token.010 revoked_at timestamp with time zone storage=p compression=- statistics=-
+column decision.001 discussion_id uuid NOT NULL storage=p compression=- statistics=-
+column decision.002 post_seq integer NOT NULL storage=p compression=- statistics=-
+column decision.003 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column decision.004 trail_seq integer NOT NULL storage=p compression=- statistics=-
+column decision.005 from_state text NOT NULL storage=x compression=- statistics=-
+column decision.006 to_state text NOT NULL storage=x compression=- statistics=-
+column decision.007 revision integer storage=p compression=- statistics=-
+column decision.008 reviewed text NOT NULL storage=x compression=- statistics=-
+column decision.009 outcome text NOT NULL storage=x compression=- statistics=-
+column decision.010 reason text NOT NULL storage=x compression=- statistics=-
+column decision.011 answers jsonb NOT NULL storage=x compression=- statistics=-
+column default_project.001 singleton boolean NOT NULL DEFAULT true storage=p compression=- statistics=-
+column default_project.002 project_id uuid NOT NULL storage=p compression=- statistics=-
+column default_project.003 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column default_project.004 updated_by uuid storage=p compression=- statistics=-
+column discussion.001 id uuid NOT NULL storage=p compression=- statistics=-
+column discussion.002 project_id uuid NOT NULL storage=p compression=- statistics=-
+column discussion.003 number integer NOT NULL storage=p compression=- statistics=-
+column discussion.004 kind text NOT NULL storage=x compression=- statistics=-
+column discussion.005 proposal_id uuid storage=p compression=- statistics=-
+column discussion.006 title text storage=x compression=- statistics=-
+column discussion.007 phase text NOT NULL DEFAULT 'open'::text storage=x compression=- statistics=-
+column discussion.008 last_seq integer NOT NULL DEFAULT 0 storage=p compression=- statistics=-
+column discussion.009 resolved_at timestamp with time zone storage=p compression=- statistics=-
+column discussion.010 resolved_by uuid storage=p compression=- statistics=-
+column discussion.011 resolved_note text storage=x compression=- statistics=-
+column discussion.012 promoted_to uuid storage=p compression=- statistics=-
+column discussion.013 origin_id uuid storage=p compression=- statistics=-
+column discussion.014 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column discussion.015 created_by uuid NOT NULL storage=p compression=- statistics=-
+column discussion.016 actor_kind text NOT NULL storage=x compression=- statistics=-
+column discussion.017 agent text storage=x compression=- statistics=-
+column discussion.018 agent_token uuid storage=p compression=- statistics=-
+column discussion.019 resolved_actor_kind text storage=x compression=- statistics=-
+column discussion.020 resolved_agent text storage=x compression=- statistics=-
+column discussion.021 resolved_agent_token uuid storage=p compression=- statistics=-
+column discussion_numbering.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column discussion_numbering.002 next_number integer NOT NULL storage=p compression=- statistics=-
+column discussion_read.001 discussion_id uuid NOT NULL storage=p compression=- statistics=-
+column discussion_read.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column discussion_read.003 last_seq integer NOT NULL storage=p compression=- statistics=-
+column discussion_read.004 read_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column discussion_resolution.001 discussion_id uuid NOT NULL storage=p compression=- statistics=-
+column discussion_resolution.002 seq integer NOT NULL storage=p compression=- statistics=-
+column discussion_resolution.003 resolved boolean NOT NULL storage=p compression=- statistics=-
+column discussion_resolution.004 at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column discussion_resolution.005 actor_id uuid NOT NULL storage=p compression=- statistics=-
+column discussion_resolution.006 note text NOT NULL storage=x compression=- statistics=-
+column discussion_resolution.007 actor_kind text storage=x compression=- statistics=-
+column discussion_resolution.008 agent text storage=x compression=- statistics=-
+column discussion_resolution.009 agent_token uuid storage=p compression=- statistics=-
+column email_change.001 account_id uuid NOT NULL storage=p compression=- statistics=-
+column email_change.002 email character varying(254) NOT NULL storage=x compression=- statistics=-
+column email_change.003 token_hash character varying(64) NOT NULL storage=x compression=- statistics=-
+column email_change.004 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column email_change.005 expires_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column exchange_base.001 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column exchange_base.002 file_sha256 text NOT NULL storage=x compression=- statistics=-
+column exchange_base.003 file_text text NOT NULL storage=x compression=- statistics=-
+column exchange_base.004 revision integer NOT NULL storage=p compression=- statistics=-
+column exchange_base.005 draft_version bigint NOT NULL storage=p compression=- statistics=-
+column exchange_base.006 state text NOT NULL storage=x compression=- statistics=-
+column exchange_base.007 recorded_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column exchange_file.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column exchange_file.002 name text NOT NULL storage=x compression=- statistics=-
+column exchange_file.003 content bytea NOT NULL storage=x compression=- statistics=-
+column exchange_file.004 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column exchange_file.005 updated_by uuid NOT NULL storage=p compression=- statistics=-
+column exchange_file.006 actor_kind text storage=x compression=- statistics=-
+column exchange_file.007 agent text storage=x compression=- statistics=-
+column exchange_file.008 agent_token uuid storage=p compression=- statistics=-
+column exchange_format.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column exchange_format.002 format integer NOT NULL storage=p compression=- statistics=-
+column exchange_format.003 definition jsonb NOT NULL storage=x compression=- statistics=-
+column exchange_format.004 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column exchange_format.005 updated_by uuid NOT NULL storage=p compression=- statistics=-
+column exchange_format.006 actor_kind text storage=x compression=- statistics=-
+column exchange_format.007 agent text storage=x compression=- statistics=-
+column exchange_format.008 agent_token uuid storage=p compression=- statistics=-
+column exchange_sync.001 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column exchange_sync.002 file_name text NOT NULL storage=x compression=- statistics=-
+column exchange_sync.003 file_sha256 text NOT NULL storage=x compression=- statistics=-
+column exchange_sync.004 revision integer NOT NULL storage=p compression=- statistics=-
+column exchange_sync.005 draft_version bigint NOT NULL storage=p compression=- statistics=-
+column exchange_sync.006 state text NOT NULL storage=x compression=- statistics=-
+column exchange_sync.007 synced_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column instance_setting.001 name character varying(64) NOT NULL storage=x compression=- statistics=-
+column instance_setting.002 setting_value text NOT NULL storage=x compression=- statistics=-
+column instance_setting.003 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column instance_setting.004 updated_by uuid storage=p compression=- statistics=-
+column invitation.001 id uuid NOT NULL storage=p compression=- statistics=-
+column invitation.002 email character varying(254) NOT NULL storage=x compression=- statistics=-
+column invitation.003 token_hash character(64) NOT NULL storage=x compression=- statistics=-
+column invitation.004 created_by uuid storage=p compression=- statistics=-
+column invitation.005 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column invitation.006 expires_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column invitation.007 used_at timestamp with time zone storage=p compression=- statistics=-
+column invitation.008 used_by uuid storage=p compression=- statistics=-
+column invitation.009 withdrawn_at timestamp with time zone storage=p compression=- statistics=-
+column invitation.010 project_id uuid storage=p compression=- statistics=-
+column invitation.011 project_role text storage=x compression=- statistics=-
+column mail_delivery_mode.001 recipient_key text NOT NULL storage=x compression=- statistics=-
+column mail_delivery_mode.002 mode text NOT NULL storage=x compression=- statistics=-
+column mail_delivery_mode.003 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column mail_digest_item.001 id uuid NOT NULL storage=p compression=- statistics=-
+column mail_digest_item.002 recipient_key text NOT NULL storage=x compression=- statistics=-
+column mail_digest_item.003 recipient text NOT NULL storage=x compression=- statistics=-
+column mail_digest_item.004 language text NOT NULL storage=x compression=- statistics=-
+column mail_digest_item.005 template text NOT NULL storage=x compression=- statistics=-
+column mail_digest_item.006 contents bytea storage=x compression=- statistics=-
+column mail_digest_item.007 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column mail_digest_item.008 expires_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column mail_digest_item.009 digest_id uuid storage=p compression=- statistics=-
+column mail_outbox.001 id uuid NOT NULL storage=p compression=- statistics=-
+column mail_outbox.002 recipient text NOT NULL storage=x compression=- statistics=-
+column mail_outbox.003 language text NOT NULL storage=x compression=- statistics=-
+column mail_outbox.004 template text NOT NULL storage=x compression=- statistics=-
+column mail_outbox.005 category text NOT NULL storage=x compression=- statistics=-
+column mail_outbox.006 contents bytea storage=x compression=- statistics=-
+column mail_outbox.007 thread text storage=x compression=- statistics=-
+column mail_outbox.008 list_id text storage=x compression=- statistics=-
+column mail_outbox.009 status text NOT NULL DEFAULT 'PENDING'::text storage=x compression=- statistics=-
+column mail_outbox.010 tries integer NOT NULL DEFAULT 0 storage=p compression=- statistics=-
+column mail_outbox.011 claim uuid storage=p compression=- statistics=-
+column mail_outbox.012 last_error text storage=x compression=- statistics=-
+column mail_outbox.013 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column mail_outbox.014 next_try_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column mail_outbox.015 expires_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column mail_outbox.016 finished_at timestamp with time zone storage=p compression=- statistics=-
+column notification_counted.001 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_counted.002 project_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_counted.003 discussion integer NOT NULL storage=p compression=- statistics=-
+column notification_counted.004 post integer NOT NULL storage=p compression=- statistics=-
+column notification_delivery.001 event_id bigint NOT NULL storage=p compression=- statistics=-
+column notification_delivery.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_delivery.003 attempts integer NOT NULL DEFAULT 0 storage=p compression=- statistics=-
+column notification_delivery.004 next_try_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_delivery.005 last_error text storage=x compression=- statistics=-
+column notification_digest.001 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_digest.002 day date NOT NULL storage=p compression=- statistics=-
+column notification_digest.003 mail_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_digest.004 entries integer NOT NULL storage=p compression=- statistics=-
+column notification_digest.005 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_digest_failure.001 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_digest_failure.002 attempts integer NOT NULL storage=p compression=- statistics=-
+column notification_digest_failure.003 failed_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_entry.001 id uuid NOT NULL storage=p compression=- statistics=-
+column notification_entry.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_entry.003 project_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_entry.004 discussion integer NOT NULL storage=p compression=- statistics=-
+column notification_entry.005 proposal integer storage=p compression=- statistics=-
+column notification_entry.006 reason text NOT NULL storage=x compression=- statistics=-
+column notification_entry.007 posts integer NOT NULL storage=p compression=- statistics=-
+column notification_entry.008 first_post integer NOT NULL storage=p compression=- statistics=-
+column notification_entry.009 last_post integer NOT NULL storage=p compression=- statistics=-
+column notification_entry.010 last_actor uuid NOT NULL storage=p compression=- statistics=-
+column notification_entry.011 last_agent text storage=x compression=- statistics=-
+column notification_entry.012 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_entry.013 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_entry.014 read_at timestamp with time zone storage=p compression=- statistics=-
+column notification_entry.015 digest_pending boolean NOT NULL DEFAULT false storage=p compression=- statistics=-
+column notification_entry.016 count_restart boolean NOT NULL DEFAULT false storage=p compression=- statistics=-
+column notification_entry.017 slot text NOT NULL DEFAULT 'posts'::text storage=x compression=- statistics=-
+column notification_entry.018 from_state text storage=x compression=- statistics=-
+column notification_entry.019 to_state text storage=x compression=- statistics=-
+column notification_entry.020 note text storage=x compression=- statistics=-
+column notification_entry.021 version integer storage=p compression=- statistics=-
+column notification_entry.022 reason_post integer storage=p compression=- statistics=-
+column notification_event.001 id bigint NOT NULL IDENTITY a storage=p compression=- statistics=-
+column notification_event.002 kind text NOT NULL storage=x compression=- statistics=-
+column notification_event.003 project text NOT NULL storage=x compression=- statistics=-
+column notification_event.004 discussion integer NOT NULL storage=p compression=- statistics=-
+column notification_event.005 proposal integer storage=p compression=- statistics=-
+column notification_event.006 post integer NOT NULL storage=p compression=- statistics=-
+column notification_event.007 actor uuid NOT NULL storage=p compression=- statistics=-
+column notification_event.008 actor_kind text NOT NULL storage=x compression=- statistics=-
+column notification_event.009 agent text storage=x compression=- statistics=-
+column notification_event.010 happened_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_event.011 post_id uuid storage=p compression=- statistics=-
+column notification_event.012 reply_to integer storage=p compression=- statistics=-
+column notification_event.013 username text storage=x compression=- statistics=-
+column notification_event.014 mentioned uuid storage=p compression=- statistics=-
+column notification_event.015 overruled boolean storage=p compression=- statistics=-
+column notification_event.016 revision integer storage=p compression=- statistics=-
+column notification_event.017 state_from text storage=x compression=- statistics=-
+column notification_event.018 state_to text storage=x compression=- statistics=-
+column notification_event.019 expanded boolean NOT NULL DEFAULT false storage=p compression=- statistics=-
+column notification_event.020 attempts integer NOT NULL DEFAULT 0 storage=p compression=- statistics=-
+column notification_event.021 next_try_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_event.022 last_error text storage=x compression=- statistics=-
+column notification_event.023 note text storage=x compression=- statistics=-
+column notification_event.024 told uuid[] storage=x compression=- statistics=-
+column notification_event.025 granted uuid[] storage=x compression=- statistics=-
+column notification_feed_key.001 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_feed_key.002 key_hash bytea NOT NULL storage=x compression=- statistics=-
+column notification_feed_key.003 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_mail_guard.001 mail_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_mail_guard.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_mail_guard.003 project_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_mail_guard.004 discussion integer NOT NULL storage=p compression=- statistics=-
+column notification_mail_guard.005 post integer storage=p compression=- statistics=-
+column notification_mail_guard.006 address text NOT NULL storage=x compression=- statistics=-
+column notification_mail_guard.007 dedupe text storage=x compression=- statistics=-
+column notification_mail_guard.008 ordinal integer storage=p compression=- statistics=-
+column notification_settings.001 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_settings.002 email text NOT NULL storage=x compression=- statistics=-
+column notification_settings.003 important_immediately boolean NOT NULL storage=p compression=- statistics=-
+column notification_settings.004 language text NOT NULL storage=x compression=- statistics=-
+column notification_settings.005 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_subscription.001 person_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_subscription.002 project_id uuid NOT NULL storage=p compression=- statistics=-
+column notification_subscription.003 target text NOT NULL storage=x compression=- statistics=-
+column notification_subscription.004 number integer NOT NULL storage=p compression=- statistics=-
+column notification_subscription.005 level text NOT NULL storage=x compression=- statistics=-
+column notification_subscription.006 origin text NOT NULL storage=x compression=- statistics=-
+column notification_subscription.007 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column notification_subscription.008 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column password_link.001 id uuid NOT NULL storage=p compression=- statistics=-
+column password_link.002 account_id uuid NOT NULL storage=p compression=- statistics=-
+column password_link.003 purpose character varying(16) NOT NULL storage=x compression=- statistics=-
+column password_link.004 token_hash character(64) NOT NULL storage=x compression=- statistics=-
+column password_link.005 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column password_link.006 expires_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column password_link.007 used_at timestamp with time zone storage=p compression=- statistics=-
+column position_post.001 post_id uuid NOT NULL storage=p compression=- statistics=-
+column position_post.002 stance text NOT NULL storage=x compression=- statistics=-
+column post.001 id uuid NOT NULL storage=p compression=- statistics=-
+column post.002 discussion_id uuid NOT NULL storage=p compression=- statistics=-
+column post.003 seq integer NOT NULL storage=p compression=- statistics=-
+column post.004 kind text NOT NULL storage=x compression=- statistics=-
+column post.005 reply_to integer storage=p compression=- statistics=-
+column post.006 author_id uuid NOT NULL storage=p compression=- statistics=-
+column post.007 actor_kind text NOT NULL storage=x compression=- statistics=-
+column post.008 agent text storage=x compression=- statistics=-
+column post.009 body text NOT NULL storage=x compression=- statistics=-
+column post.010 version integer NOT NULL DEFAULT 1 storage=p compression=- statistics=-
+column post.011 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column post.012 edited_at timestamp with time zone storage=p compression=- statistics=-
+column post.013 after_decision boolean NOT NULL storage=p compression=- statistics=-
+column post.014 anchor_section text storage=x compression=- statistics=-
+column post.015 anchor_revision integer storage=p compression=- statistics=-
+column post.016 anchor_start integer storage=p compression=- statistics=-
+column post.017 anchor_end integer storage=p compression=- statistics=-
+column post.018 anchor_quote text storage=x compression=- statistics=-
+column post.019 anchor_prefix text storage=x compression=- statistics=-
+column post.020 anchor_suffix text storage=x compression=- statistics=-
+column post.021 concern text storage=x compression=- statistics=-
+column post.022 concern_note text storage=x compression=- statistics=-
+column post.023 concern_revision integer storage=p compression=- statistics=-
+column post.024 concern_at timestamp with time zone storage=p compression=- statistics=-
+column post.025 concern_by uuid storage=p compression=- statistics=-
+column post.026 concern_decision integer storage=p compression=- statistics=-
+column post.027 addressed_in integer storage=p compression=- statistics=-
+column post.028 addressed_note text storage=x compression=- statistics=-
+column post.029 addressed_by uuid storage=p compression=- statistics=-
+column post.030 addressed_at timestamp with time zone storage=p compression=- statistics=-
+column post.031 hidden_at timestamp with time zone storage=p compression=- statistics=-
+column post.032 hidden_by uuid storage=p compression=- statistics=-
+column post.033 hidden_reason text storage=x compression=- statistics=-
+column post.034 agent_token uuid storage=p compression=- statistics=-
+column post.035 addressed_actor_kind text storage=x compression=- statistics=-
+column post.036 addressed_agent text storage=x compression=- statistics=-
+column post.037 addressed_agent_token uuid storage=p compression=- statistics=-
+column post.038 concern_actor_kind text storage=x compression=- statistics=-
+column post.039 concern_agent text storage=x compression=- statistics=-
+column post.040 concern_agent_token uuid storage=p compression=- statistics=-
+column post.041 quoted_seq integer storage=p compression=- statistics=-
+column post.042 quoted_version integer storage=p compression=- statistics=-
+column post.043 quoted_excerpt text storage=x compression=- statistics=-
+column post.044 reply_version integer storage=p compression=- statistics=-
+column post_addressed.001 post_id uuid NOT NULL storage=p compression=- statistics=-
+column post_addressed.002 seq integer NOT NULL storage=p compression=- statistics=-
+column post_addressed.003 revision integer NOT NULL storage=p compression=- statistics=-
+column post_addressed.004 note text NOT NULL storage=x compression=- statistics=-
+column post_addressed.005 at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column post_addressed.006 actor_id uuid NOT NULL storage=p compression=- statistics=-
+column post_addressed.007 actor_kind text storage=x compression=- statistics=-
+column post_addressed.008 agent text storage=x compression=- statistics=-
+column post_addressed.009 agent_token uuid storage=p compression=- statistics=-
+column post_moderation.001 post_id uuid NOT NULL storage=p compression=- statistics=-
+column post_moderation.002 seq integer NOT NULL storage=p compression=- statistics=-
+column post_moderation.003 action text NOT NULL storage=x compression=- statistics=-
+column post_moderation.004 at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column post_moderation.005 actor_id uuid NOT NULL storage=p compression=- statistics=-
+column post_moderation.006 actor_kind text NOT NULL storage=x compression=- statistics=-
+column post_moderation.007 agent text storage=x compression=- statistics=-
+column post_moderation.008 reason text NOT NULL storage=x compression=- statistics=-
+column post_moderation.009 agent_token uuid storage=p compression=- statistics=-
+column post_version.001 post_id uuid NOT NULL storage=p compression=- statistics=-
+column post_version.002 version integer NOT NULL storage=p compression=- statistics=-
+column post_version.003 body text NOT NULL storage=x compression=- statistics=-
+column post_version.004 at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column post_version.005 actor_id uuid NOT NULL storage=p compression=- statistics=-
+column post_version.006 actor_kind text NOT NULL storage=x compression=- statistics=-
+column post_version.007 agent text storage=x compression=- statistics=-
+column post_version.008 agent_token uuid storage=p compression=- statistics=-
+column project.001 id uuid NOT NULL storage=p compression=- statistics=-
+column project.002 key text NOT NULL storage=x compression=- statistics=-
+column project.003 name text NOT NULL storage=x compression=- statistics=-
+column project.004 visibility text NOT NULL storage=x compression=- statistics=-
+column project.005 number_prefix text NOT NULL storage=x compression=- statistics=-
+column project.006 number_width integer NOT NULL storage=p compression=- statistics=-
+column project.007 next_number integer NOT NULL DEFAULT 1 storage=p compression=- statistics=-
+column project.008 owner_id uuid NOT NULL storage=p compression=- statistics=-
+column project.009 template_version integer NOT NULL storage=p compression=- statistics=-
+column project.010 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column project.011 actor_kind text storage=x compression=- statistics=-
+column project.012 agent text storage=x compression=- statistics=-
+column project.013 agent_token uuid storage=p compression=- statistics=-
+column project.014 description text storage=x compression=- statistics=-
+column project.015 archived_at timestamp with time zone storage=p compression=- statistics=-
+column project.016 deleted_at timestamp with time zone storage=p compression=- statistics=-
+column project_decider.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column project_decider.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column project_decider_change.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column project_decider_change.002 seq integer NOT NULL storage=p compression=- statistics=-
+column project_decider_change.003 at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column project_decider_change.004 actor_id uuid NOT NULL storage=p compression=- statistics=-
+column project_decider_change.005 actor_kind text NOT NULL storage=x compression=- statistics=-
+column project_decider_change.006 agent text storage=x compression=- statistics=-
+column project_decider_change.007 agent_token uuid storage=p compression=- statistics=-
+column project_decider_change.008 deciders uuid[] NOT NULL storage=x compression=- statistics=-
+column project_member.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column project_member.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column project_member.003 role text NOT NULL storage=x compression=- statistics=-
+column project_member.004 added_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column project_member.005 added_by uuid NOT NULL storage=p compression=- statistics=-
+column proposal.001 id uuid NOT NULL storage=p compression=- statistics=-
+column proposal.002 project_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal.003 number integer NOT NULL storage=p compression=- statistics=-
+column proposal.004 title text NOT NULL storage=x compression=- statistics=-
+column proposal.005 state text NOT NULL storage=x compression=- statistics=-
+column proposal.006 state_entered_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column proposal.007 head_revision integer NOT NULL DEFAULT 0 storage=p compression=- statistics=-
+column proposal.008 draft jsonb NOT NULL storage=x compression=- statistics=-
+column proposal.009 draft_format integer NOT NULL storage=p compression=- statistics=-
+column proposal.010 draft_template_version integer NOT NULL storage=p compression=- statistics=-
+column proposal.011 draft_version bigint NOT NULL DEFAULT 1 storage=p compression=- statistics=-
+column proposal.012 draft_updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column proposal.013 draft_updated_by uuid NOT NULL storage=p compression=- statistics=-
+column proposal.014 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column proposal.015 created_by uuid NOT NULL storage=p compression=- statistics=-
+column proposal_author.001 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal_author.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal_author.003 added_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column proposal_position.001 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal_position.002 revision integer NOT NULL storage=p compression=- statistics=-
+column proposal_position.003 person_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal_position.004 stance text NOT NULL storage=x compression=- statistics=-
+column proposal_position.005 actor_kind text NOT NULL storage=x compression=- statistics=-
+column proposal_position.006 agent text storage=x compression=- statistics=-
+column proposal_position.007 set_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column proposal_position.008 agent_token uuid storage=p compression=- statistics=-
+column proposal_search.001 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal_search.002 project_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal_search.003 number integer NOT NULL storage=p compression=- statistics=-
+column proposal_search.004 title text NOT NULL storage=x compression=- statistics=-
+column proposal_search.005 state text NOT NULL storage=x compression=- statistics=-
+column proposal_search.006 group_key text storage=x compression=- statistics=-
+column proposal_search.007 fields jsonb NOT NULL storage=x compression=- statistics=-
+column proposal_search.008 lead text NOT NULL storage=x compression=- statistics=-
+column proposal_search.009 body text NOT NULL storage=x compression=- statistics=-
+column proposal_search.010 authors uuid[] NOT NULL storage=x compression=- statistics=-
+column proposal_search.011 activity_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column proposal_search.012 decided_at timestamp with time zone storage=p compression=- statistics=-
+column proposal_search.013 document tsvector NOT NULL storage=x compression=- statistics=-
+column proposal_seen.001 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal_seen.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column proposal_seen.003 version integer NOT NULL storage=p compression=- statistics=-
+column proposal_seen.004 seen_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column recovery_code.001 id uuid NOT NULL storage=p compression=- statistics=-
+column recovery_code.002 account_id uuid NOT NULL storage=p compression=- statistics=-
+column recovery_code.003 code_hash character varying(200) NOT NULL storage=x compression=- statistics=-
+column recovery_code.004 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column recovery_code.005 used_at timestamp with time zone storage=p compression=- statistics=-
+column registration.001 id uuid NOT NULL storage=p compression=- statistics=-
+column registration.002 email character varying(254) NOT NULL storage=x compression=- statistics=-
+column registration.003 username character varying(32) NOT NULL storage=x compression=- statistics=-
+column registration.004 display_name character varying(100) NOT NULL storage=x compression=- statistics=-
+column registration.005 password_hash character varying(255) NOT NULL storage=x compression=- statistics=-
+column registration.006 token_hash character(64) NOT NULL storage=x compression=- statistics=-
+column registration.007 invitation_id uuid storage=p compression=- statistics=-
+column registration.008 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column registration.009 expires_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column registration.010 used_at timestamp with time zone storage=p compression=- statistics=-
+column review_extension.001 discussion_id uuid NOT NULL storage=p compression=- statistics=-
+column review_extension.002 round integer NOT NULL storage=p compression=- statistics=-
+column review_extension.003 seq integer NOT NULL storage=p compression=- statistics=-
+column review_extension.004 old_ends_on date NOT NULL storage=p compression=- statistics=-
+column review_extension.005 new_ends_on date NOT NULL storage=p compression=- statistics=-
+column review_extension.006 at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column review_extension.007 actor_id uuid NOT NULL storage=p compression=- statistics=-
+column review_extension.008 actor_kind text NOT NULL storage=x compression=- statistics=-
+column review_extension.009 agent text storage=x compression=- statistics=-
+column review_extension.010 reason text NOT NULL storage=x compression=- statistics=-
+column review_extension.011 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column review_extension.012 trail_seq integer NOT NULL storage=p compression=- statistics=-
+column review_extension.013 agent_token uuid storage=p compression=- statistics=-
+column review_round.001 discussion_id uuid NOT NULL storage=p compression=- statistics=-
+column review_round.002 round integer NOT NULL storage=p compression=- statistics=-
+column review_round.003 post_seq integer storage=p compression=- statistics=-
+column review_round.004 revision integer storage=p compression=- statistics=-
+column review_round.005 opened_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column review_round.006 opened_by uuid NOT NULL storage=p compression=- statistics=-
+column review_round.007 ends_on date NOT NULL storage=p compression=- statistics=-
+column review_round.008 closed boolean NOT NULL DEFAULT false storage=p compression=- statistics=-
+column review_round.009 actor_kind text NOT NULL DEFAULT 'person'::text storage=x compression=- statistics=-
+column review_round.010 agent text storage=x compression=- statistics=-
+column review_round.011 agent_token uuid storage=p compression=- statistics=-
+column revision.001 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column revision.002 number integer NOT NULL storage=p compression=- statistics=-
+column revision.003 template_version integer NOT NULL storage=p compression=- statistics=-
+column revision.004 format integer NOT NULL storage=p compression=- statistics=-
+column revision.005 content jsonb NOT NULL storage=x compression=- statistics=-
+column revision.006 message text NOT NULL storage=x compression=- statistics=-
+column revision.007 author_id uuid NOT NULL storage=p compression=- statistics=-
+column revision.008 actor_kind text NOT NULL storage=x compression=- statistics=-
+column revision.009 agent text storage=x compression=- statistics=-
+column revision.010 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column revision.011 agent_token uuid storage=p compression=- statistics=-
+column saved_view.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column saved_view.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column saved_view.003 number integer NOT NULL storage=p compression=- statistics=-
+column saved_view.004 name text NOT NULL storage=x compression=- statistics=-
+column saved_view.005 query text NOT NULL storage=x compression=- statistics=-
+column saved_view.006 position integer NOT NULL storage=p compression=- statistics=-
+column saved_view.007 version bigint NOT NULL DEFAULT 1 storage=p compression=- statistics=-
+column saved_view.008 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column saved_view.009 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column saved_view_counter.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column saved_view_counter.002 person_id uuid NOT NULL storage=p compression=- statistics=-
+column saved_view_counter.003 last_number integer NOT NULL storage=p compression=- statistics=-
+column secret_key_check.001 id smallint NOT NULL storage=p compression=- statistics=-
+column secret_key_check.002 check_value bytea NOT NULL storage=x compression=- statistics=-
+column secret_key_check.003 checked_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column security_event.001 id bigint NOT NULL IDENTITY d storage=p compression=- statistics=-
+column security_event.002 occurred_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column security_event.003 kind character varying(48) NOT NULL storage=x compression=- statistics=-
+column security_event.004 actor_id uuid storage=p compression=- statistics=-
+column security_event.005 actor_username character varying(32) storage=x compression=- statistics=-
+column security_event.006 subject_id uuid storage=p compression=- statistics=-
+column security_event.007 subject_username character varying(32) storage=x compression=- statistics=-
+column security_event.008 address character varying(64) storage=x compression=- statistics=-
+column security_event.009 user_agent character varying(256) storage=x compression=- statistics=-
+column security_event.010 details text NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.001 id uuid NOT NULL storage=p compression=- statistics=-
+column sign_in_provider.002 provider_key character varying(64) NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.003 type character varying(16) NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.004 preset character varying(32) NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.005 label character varying(60) NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.006 enabled boolean NOT NULL storage=p compression=- statistics=-
+column sign_in_provider.007 issuer character varying(500) NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.008 client_id character varying(255) NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.009 client_secret text storage=x compression=- statistics=-
+column sign_in_provider.010 authorization_uri character varying(1000) NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.011 token_uri character varying(1000) NOT NULL storage=x compression=- statistics=-
+column sign_in_provider.012 jwk_set_uri character varying(1000) storage=x compression=- statistics=-
+column sign_in_provider.013 user_info_uri character varying(1000) storage=x compression=- statistics=-
+column sign_in_provider.014 iss_parameter boolean NOT NULL storage=p compression=- statistics=-
+column sign_in_provider.015 allow_new_accounts boolean NOT NULL storage=p compression=- statistics=-
+column sign_in_provider.016 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column sign_in_provider.017 updated_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column sign_in_provider.018 version bigint NOT NULL storage=p compression=- statistics=-
+column spring_session.001 primary_id character(36) NOT NULL storage=x compression=- statistics=-
+column spring_session.002 session_id character(36) NOT NULL storage=x compression=- statistics=-
+column spring_session.003 creation_time bigint NOT NULL storage=p compression=- statistics=-
+column spring_session.004 last_access_time bigint NOT NULL storage=p compression=- statistics=-
+column spring_session.005 max_inactive_interval integer NOT NULL storage=p compression=- statistics=-
+column spring_session.006 expiry_time bigint NOT NULL storage=p compression=- statistics=-
+column spring_session.007 principal_name character varying(100) storage=x compression=- statistics=-
+column spring_session_attributes.001 session_primary_id character(36) NOT NULL storage=x compression=- statistics=-
+column spring_session_attributes.002 attribute_name character varying(200) NOT NULL storage=x compression=- statistics=-
+column spring_session_attributes.003 attribute_bytes bytea NOT NULL storage=x compression=- statistics=-
+column template_version.001 project_id uuid NOT NULL storage=p compression=- statistics=-
+column template_version.002 version integer NOT NULL storage=p compression=- statistics=-
+column template_version.003 format integer NOT NULL storage=p compression=- statistics=-
+column template_version.004 definition jsonb NOT NULL storage=x compression=- statistics=-
+column template_version.005 changes jsonb NOT NULL storage=x compression=- statistics=-
+column template_version.006 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column template_version.007 created_by uuid NOT NULL storage=p compression=- statistics=-
+column template_version.008 actor_kind text storage=x compression=- statistics=-
+column template_version.009 agent text storage=x compression=- statistics=-
+column template_version.010 agent_token uuid storage=p compression=- statistics=-
+column totp_secret.001 account_id uuid NOT NULL storage=p compression=- statistics=-
+column totp_secret.002 secret text NOT NULL storage=x compression=- statistics=-
+column totp_secret.003 last_step bigint NOT NULL storage=p compression=- statistics=-
+column totp_secret.004 created_at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column trail_entry.001 proposal_id uuid NOT NULL storage=p compression=- statistics=-
+column trail_entry.002 seq integer NOT NULL storage=p compression=- statistics=-
+column trail_entry.003 kind text NOT NULL storage=x compression=- statistics=-
+column trail_entry.004 at timestamp with time zone NOT NULL storage=p compression=- statistics=-
+column trail_entry.005 actor_id uuid NOT NULL storage=p compression=- statistics=-
+column trail_entry.006 actor_kind text NOT NULL storage=x compression=- statistics=-
+column trail_entry.007 agent text storage=x compression=- statistics=-
+column trail_entry.008 from_state text storage=x compression=- statistics=-
+column trail_entry.009 to_state text NOT NULL storage=x compression=- statistics=-
+column trail_entry.010 reason text NOT NULL storage=x compression=- statistics=-
+column trail_entry.011 revision integer storage=p compression=- statistics=-
+column trail_entry.012 template_version integer NOT NULL storage=p compression=- statistics=-
+column trail_entry.013 open_positions jsonb NOT NULL storage=x compression=- statistics=-
+column trail_entry.014 agent_token uuid storage=p compression=- statistics=-
+column user_credentials.001 credential_id character varying(1000) NOT NULL storage=x compression=- statistics=-
+column user_credentials.002 user_entity_user_id character varying(1000) NOT NULL storage=x compression=- statistics=-
+column user_credentials.003 public_key bytea NOT NULL storage=x compression=- statistics=-
+column user_credentials.004 signature_count bigint storage=p compression=- statistics=-
+column user_credentials.005 uv_initialized boolean storage=p compression=- statistics=-
+column user_credentials.006 backup_eligible boolean NOT NULL storage=p compression=- statistics=-
+column user_credentials.007 authenticator_transports character varying(1000) storage=x compression=- statistics=-
+column user_credentials.008 public_key_credential_type character varying(100) storage=x compression=- statistics=-
+column user_credentials.009 backup_state boolean NOT NULL storage=p compression=- statistics=-
+column user_credentials.010 attestation_object bytea storage=x compression=- statistics=-
+column user_credentials.011 attestation_client_data_json bytea storage=x compression=- statistics=-
+column user_credentials.012 created timestamp without time zone storage=p compression=- statistics=-
+column user_credentials.013 last_used timestamp without time zone storage=p compression=- statistics=-
+column user_credentials.014 label character varying(1000) NOT NULL storage=x compression=- statistics=-
+column user_entities.001 id character varying(1000) NOT NULL storage=x compression=- statistics=-
+column user_entities.002 name character varying(32) NOT NULL storage=x compression=- statistics=-
+column user_entities.003 display_name character varying(200) storage=x compression=- statistics=-
+constraint account.account_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint account.account_display_name_not_null n NOT NULL display_name deferrable=false deferred=false valid=true inherit=true
+constraint account.account_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint account.account_instance_role_not_null n NOT NULL instance_role deferrable=false deferred=false valid=true inherit=true
+constraint account.account_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint account.account_state_not_null n NOT NULL state deferrable=false deferred=false valid=true inherit=true
+constraint account.account_username_not_null n NOT NULL username deferrable=false deferred=false valid=true inherit=true
+constraint account.account_version_not_null n NOT NULL version deferrable=false deferred=false valid=true inherit=true
+constraint account.ck_account_email c CHECK (((email)::text = lower((email)::text))) deferrable=false deferred=false valid=true inherit=true
+constraint account.ck_account_role c CHECK (((instance_role)::text = ANY ((ARRAY['ADMINISTRATOR'::character varying, 'MEMBER'::character varying])::text[]))) deferrable=false deferred=false valid=true inherit=true
+constraint account.ck_account_state c CHECK (((state)::text = ANY ((ARRAY['ACTIVE'::character varying, 'DISABLED'::character varying])::text[]))) deferrable=false deferred=false valid=true inherit=true
+constraint account.ck_account_username c CHECK (((username)::text = lower((username)::text))) deferrable=false deferred=false valid=true inherit=true
+constraint account.uq_account_email u UNIQUE (email) deferrable=false deferred=false valid=true inherit=false
+constraint account.uq_account_username u UNIQUE (username) deferrable=false deferred=false valid=true inherit=false
+constraint account_identity.account_identity_account_id_fkey f FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint account_identity.account_identity_account_id_not_null n NOT NULL account_id deferrable=false deferred=false valid=true inherit=true
+constraint account_identity.account_identity_connected_at_not_null n NOT NULL connected_at deferrable=false deferred=false valid=true inherit=true
+constraint account_identity.account_identity_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint account_identity.account_identity_issuer_not_null n NOT NULL issuer deferrable=false deferred=false valid=true inherit=true
+constraint account_identity.account_identity_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint account_identity.account_identity_provider_id_fkey f FOREIGN KEY (provider_id) REFERENCES sign_in_provider(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint account_identity.account_identity_provider_id_not_null n NOT NULL provider_id deferrable=false deferred=false valid=true inherit=true
+constraint account_identity.account_identity_subject_not_null n NOT NULL subject deferrable=false deferred=false valid=true inherit=true
+constraint account_identity.uq_account_identity_account u UNIQUE (provider_id, account_id) deferrable=false deferred=false valid=true inherit=false
+constraint account_identity.uq_account_identity_subject u UNIQUE (provider_id, issuer, subject) deferrable=false deferred=false valid=true inherit=false
+constraint agent_token.agent_token_account_id_fkey f FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint agent_token.agent_token_account_id_not_null n NOT NULL account_id deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.agent_token_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.agent_token_hint_not_null n NOT NULL hint deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.agent_token_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.agent_token_name_not_null n NOT NULL name deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.agent_token_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint agent_token.agent_token_scope_not_null n NOT NULL scope deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.agent_token_token_hash_not_null n NOT NULL token_hash deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.ck_agent_token_expiry c CHECK (((expires_at IS NULL) OR (expires_at > created_at))) deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.ck_agent_token_scope c CHECK (((scope)::text = ANY ((ARRAY['READ'::character varying, 'WRITE'::character varying])::text[]))) deferrable=false deferred=false valid=true inherit=true
+constraint agent_token.uq_agent_token_hash u UNIQUE (token_hash) deferrable=false deferred=false valid=true inherit=false
+constraint decision.decision_answers_not_null n NOT NULL answers deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_discussion_id_fkey f FOREIGN KEY (discussion_id) REFERENCES discussion(id) deferrable=false deferred=false valid=true inherit=false
+constraint decision.decision_discussion_id_not_null n NOT NULL discussion_id deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_discussion_id_post_seq_fkey f FOREIGN KEY (discussion_id, post_seq) REFERENCES post(discussion_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint decision.decision_from_state_not_null n NOT NULL from_state deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_outcome_not_null n NOT NULL outcome deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_pkey p PRIMARY KEY (discussion_id, post_seq) deferrable=false deferred=false valid=true inherit=false
+constraint decision.decision_post_seq_not_null n NOT NULL post_seq deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint decision.decision_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_proposal_id_revision_fkey f FOREIGN KEY (proposal_id, revision) REFERENCES revision(proposal_id, number) deferrable=false deferred=false valid=true inherit=false
+constraint decision.decision_proposal_id_trail_seq_fkey f FOREIGN KEY (proposal_id, trail_seq) REFERENCES trail_entry(proposal_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint decision.decision_reason_not_null n NOT NULL reason deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_reviewed_not_null n NOT NULL reviewed deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_revision_check c CHECK ((revision >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_to_state_not_null n NOT NULL to_state deferrable=false deferred=false valid=true inherit=true
+constraint decision.decision_trail_seq_not_null n NOT NULL trail_seq deferrable=false deferred=false valid=true inherit=true
+constraint default_project.default_project_pkey p PRIMARY KEY (singleton) deferrable=false deferred=false valid=true inherit=false
+constraint default_project.default_project_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint default_project.default_project_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint default_project.default_project_singleton_check c CHECK (singleton) deferrable=false deferred=false valid=true inherit=true
+constraint default_project.default_project_singleton_not_null n NOT NULL singleton deferrable=false deferred=false valid=true inherit=true
+constraint default_project.default_project_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_check c CHECK (((kind = 'proposal'::text) = (proposal_id IS NOT NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_check1 c CHECK (((kind = 'topic'::text) = (title IS NOT NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_check2 c CHECK (((kind = 'topic'::text) OR ((promoted_to IS NULL) AND (resolved_at IS NULL)))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_check3 c CHECK (((kind = 'proposal'::text) OR (phase = 'open'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_check4 c CHECK (((resolved_at IS NULL) = (resolved_by IS NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_check5 c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_created_by_not_null n NOT NULL created_by deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_kind_check c CHECK ((kind = ANY (ARRAY['topic'::text, 'proposal'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_kind_not_null n NOT NULL kind deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_last_seq_check c CHECK ((last_seq >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_last_seq_not_null n NOT NULL last_seq deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_number_check c CHECK ((number >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_number_not_null n NOT NULL number deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_origin_id_fkey f FOREIGN KEY (origin_id) REFERENCES discussion(id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion.discussion_phase_check c CHECK ((phase = ANY (ARRAY['open'::text, 'decided'::text, 'closed'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_phase_not_null n NOT NULL phase deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion.discussion_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion.discussion_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_project_id_number_key u UNIQUE (project_id, number) deferrable=false deferred=false valid=true inherit=false
+constraint discussion.discussion_promoted_to_fkey f FOREIGN KEY (promoted_to) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion.discussion_promoted_to_key u UNIQUE (promoted_to) deferrable=false deferred=false valid=true inherit=false
+constraint discussion.discussion_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion.discussion_proposal_id_key u UNIQUE (proposal_id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion.discussion_resolved_actor_kind_check c CHECK ((resolved_actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_resolved_marker_check c CHECK ((((resolved_actor_kind IS NULL) AND (resolved_agent IS NULL) AND (resolved_agent_token IS NULL)) OR ((resolved_by IS NOT NULL) AND ((resolved_actor_kind = 'agent'::text) = (resolved_agent IS NOT NULL)) AND ((resolved_agent_token IS NULL) OR (resolved_actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion.discussion_title_check c CHECK (((title IS NULL) OR ((length(title) >= 1) AND (length(title) <= 200)))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion_numbering.discussion_numbering_next_number_check c CHECK ((next_number >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint discussion_numbering.discussion_numbering_next_number_not_null n NOT NULL next_number deferrable=false deferred=false valid=true inherit=true
+constraint discussion_numbering.discussion_numbering_pkey p PRIMARY KEY (project_id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion_numbering.discussion_numbering_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion_numbering.discussion_numbering_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint discussion_read.discussion_read_discussion_id_fkey f FOREIGN KEY (discussion_id) REFERENCES discussion(id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion_read.discussion_read_discussion_id_not_null n NOT NULL discussion_id deferrable=false deferred=false valid=true inherit=true
+constraint discussion_read.discussion_read_last_seq_check c CHECK ((last_seq >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint discussion_read.discussion_read_last_seq_not_null n NOT NULL last_seq deferrable=false deferred=false valid=true inherit=true
+constraint discussion_read.discussion_read_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint discussion_read.discussion_read_pkey p PRIMARY KEY (discussion_id, person_id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion_read.discussion_read_read_at_not_null n NOT NULL read_at deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_actor_id_not_null n NOT NULL actor_id deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_at_not_null n NOT NULL at deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_discussion_id_fkey f FOREIGN KEY (discussion_id) REFERENCES discussion(id) deferrable=false deferred=false valid=true inherit=false
+constraint discussion_resolution.discussion_resolution_discussion_id_not_null n NOT NULL discussion_id deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_marker_check c CHECK ((((actor_kind IS NULL) AND (agent IS NULL) AND (agent_token IS NULL)) OR (((actor_kind = 'agent'::text) = (agent IS NOT NULL)) AND ((agent_token IS NULL) OR (actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_note_not_null n NOT NULL note deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_pkey p PRIMARY KEY (discussion_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint discussion_resolution.discussion_resolution_resolved_not_null n NOT NULL resolved deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_seq_check c CHECK ((seq >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint discussion_resolution.discussion_resolution_seq_not_null n NOT NULL seq deferrable=false deferred=false valid=true inherit=true
+constraint email_change.email_change_account_id_fkey f FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint email_change.email_change_account_id_not_null n NOT NULL account_id deferrable=false deferred=false valid=true inherit=true
+constraint email_change.email_change_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint email_change.email_change_email_check c CHECK (((email)::text = lower((email)::text))) deferrable=false deferred=false valid=true inherit=true
+constraint email_change.email_change_email_not_null n NOT NULL email deferrable=false deferred=false valid=true inherit=true
+constraint email_change.email_change_expires_at_not_null n NOT NULL expires_at deferrable=false deferred=false valid=true inherit=true
+constraint email_change.email_change_pkey p PRIMARY KEY (account_id) deferrable=false deferred=false valid=true inherit=false
+constraint email_change.email_change_token_hash_key u UNIQUE (token_hash) deferrable=false deferred=false valid=true inherit=false
+constraint email_change.email_change_token_hash_not_null n NOT NULL token_hash deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_draft_version_check c CHECK ((draft_version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_draft_version_not_null n NOT NULL draft_version deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_file_sha256_check c CHECK ((file_sha256 ~ '^[0-9a-f]{64}$'::text)) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_file_sha256_not_null n NOT NULL file_sha256 deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_file_text_not_null n NOT NULL file_text deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_pkey p PRIMARY KEY (proposal_id, file_sha256) deferrable=false deferred=false valid=true inherit=false
+constraint exchange_base.exchange_base_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint exchange_base.exchange_base_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_recorded_at_not_null n NOT NULL recorded_at deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_revision_check c CHECK ((revision >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_revision_not_null n NOT NULL revision deferrable=false deferred=false valid=true inherit=true
+constraint exchange_base.exchange_base_state_not_null n NOT NULL state deferrable=false deferred=false valid=true inherit=true
+constraint exchange_file.exchange_file_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_file.exchange_file_content_not_null n NOT NULL content deferrable=false deferred=false valid=true inherit=true
+constraint exchange_file.exchange_file_marker_check c CHECK ((((actor_kind IS NULL) AND (agent IS NULL) AND (agent_token IS NULL)) OR (((actor_kind = 'agent'::text) = (agent IS NOT NULL)) AND ((agent_token IS NULL) OR (actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_file.exchange_file_name_check c CHECK ((name ~ '^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$'::text)) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_file.exchange_file_name_not_null n NOT NULL name deferrable=false deferred=false valid=true inherit=true
+constraint exchange_file.exchange_file_pkey p PRIMARY KEY (project_id, name) deferrable=false deferred=false valid=true inherit=false
+constraint exchange_file.exchange_file_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint exchange_file.exchange_file_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint exchange_file.exchange_file_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint exchange_file.exchange_file_updated_by_not_null n NOT NULL updated_by deferrable=false deferred=false valid=true inherit=true
+constraint exchange_format.exchange_format_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_format.exchange_format_definition_not_null n NOT NULL definition deferrable=false deferred=false valid=true inherit=true
+constraint exchange_format.exchange_format_format_check c CHECK ((format >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_format.exchange_format_format_not_null n NOT NULL format deferrable=false deferred=false valid=true inherit=true
+constraint exchange_format.exchange_format_marker_check c CHECK ((((actor_kind IS NULL) AND (agent IS NULL) AND (agent_token IS NULL)) OR (((actor_kind = 'agent'::text) = (agent IS NOT NULL)) AND ((agent_token IS NULL) OR (actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_format.exchange_format_pkey p PRIMARY KEY (project_id) deferrable=false deferred=false valid=true inherit=false
+constraint exchange_format.exchange_format_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint exchange_format.exchange_format_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint exchange_format.exchange_format_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint exchange_format.exchange_format_updated_by_not_null n NOT NULL updated_by deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_draft_version_check c CHECK ((draft_version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_draft_version_not_null n NOT NULL draft_version deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_file_name_not_null n NOT NULL file_name deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_file_sha256_check c CHECK ((file_sha256 ~ '^[0-9a-f]{64}$'::text)) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_file_sha256_not_null n NOT NULL file_sha256 deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_pkey p PRIMARY KEY (proposal_id) deferrable=false deferred=false valid=true inherit=false
+constraint exchange_sync.exchange_sync_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint exchange_sync.exchange_sync_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_revision_check c CHECK ((revision >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_revision_not_null n NOT NULL revision deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_state_not_null n NOT NULL state deferrable=false deferred=false valid=true inherit=true
+constraint exchange_sync.exchange_sync_synced_at_not_null n NOT NULL synced_at deferrable=false deferred=false valid=true inherit=true
+constraint instance_setting.instance_setting_name_not_null n NOT NULL name deferrable=false deferred=false valid=true inherit=true
+constraint instance_setting.instance_setting_pkey p PRIMARY KEY (name) deferrable=false deferred=false valid=true inherit=false
+constraint instance_setting.instance_setting_setting_value_not_null n NOT NULL setting_value deferrable=false deferred=false valid=true inherit=true
+constraint instance_setting.instance_setting_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint invitation.ck_invitation_email c CHECK (((email)::text = lower((email)::text))) deferrable=false deferred=false valid=true inherit=true
+constraint invitation.ck_invitation_project c CHECK (((project_id IS NULL) = (project_role IS NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint invitation.invitation_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint invitation.invitation_created_by_fkey f FOREIGN KEY (created_by) REFERENCES account(id) ON DELETE SET NULL deferrable=false deferred=false valid=true inherit=false
+constraint invitation.invitation_email_not_null n NOT NULL email deferrable=false deferred=false valid=true inherit=true
+constraint invitation.invitation_expires_at_not_null n NOT NULL expires_at deferrable=false deferred=false valid=true inherit=true
+constraint invitation.invitation_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint invitation.invitation_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint invitation.invitation_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint invitation.invitation_project_role_check c CHECK ((project_role = ANY (ARRAY['reader'::text, 'member'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint invitation.invitation_token_hash_not_null n NOT NULL token_hash deferrable=false deferred=false valid=true inherit=true
+constraint invitation.invitation_used_by_fkey f FOREIGN KEY (used_by) REFERENCES account(id) ON DELETE SET NULL deferrable=false deferred=false valid=true inherit=false
+constraint invitation.uq_invitation_token u UNIQUE (token_hash) deferrable=false deferred=false valid=true inherit=false
+constraint mail_delivery_mode.mail_delivery_mode_mode_check c CHECK ((mode = ANY (ARRAY['IMMEDIATE'::text, 'DIGEST'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint mail_delivery_mode.mail_delivery_mode_mode_not_null n NOT NULL mode deferrable=false deferred=false valid=true inherit=true
+constraint mail_delivery_mode.mail_delivery_mode_pkey p PRIMARY KEY (recipient_key) deferrable=false deferred=false valid=true inherit=false
+constraint mail_delivery_mode.mail_delivery_mode_recipient_key_not_null n NOT NULL recipient_key deferrable=false deferred=false valid=true inherit=true
+constraint mail_delivery_mode.mail_delivery_mode_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint mail_digest_item.mail_digest_item_check c CHECK (((digest_id IS NULL) = (contents IS NOT NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint mail_digest_item.mail_digest_item_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint mail_digest_item.mail_digest_item_digest_id_fkey f FOREIGN KEY (digest_id) REFERENCES mail_outbox(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint mail_digest_item.mail_digest_item_expires_at_not_null n NOT NULL expires_at deferrable=false deferred=false valid=true inherit=true
+constraint mail_digest_item.mail_digest_item_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint mail_digest_item.mail_digest_item_language_not_null n NOT NULL language deferrable=false deferred=false valid=true inherit=true
+constraint mail_digest_item.mail_digest_item_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint mail_digest_item.mail_digest_item_recipient_key_not_null n NOT NULL recipient_key deferrable=false deferred=false valid=true inherit=true
+constraint mail_digest_item.mail_digest_item_recipient_not_null n NOT NULL recipient deferrable=false deferred=false valid=true inherit=true
+constraint mail_digest_item.mail_digest_item_template_not_null n NOT NULL template deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_category_check c CHECK ((category = ANY (ARRAY['TRANSACTIONAL'::text, 'NOTIFICATION'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_category_not_null n NOT NULL category deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_check c CHECK (((status = 'PENDING'::text) = (finished_at IS NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_check1 c CHECK (((status = 'PENDING'::text) = (contents IS NOT NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_check2 c CHECK (((status = 'PENDING'::text) OR (claim IS NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_expires_at_not_null n NOT NULL expires_at deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_language_not_null n NOT NULL language deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_next_try_at_not_null n NOT NULL next_try_at deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint mail_outbox.mail_outbox_recipient_not_null n NOT NULL recipient deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_status_check c CHECK ((status = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'FAILED'::text, 'CANCELLED'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_status_not_null n NOT NULL status deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_template_not_null n NOT NULL template deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_tries_check c CHECK ((tries >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint mail_outbox.mail_outbox_tries_not_null n NOT NULL tries deferrable=false deferred=false valid=true inherit=true
+constraint notification_counted.notification_counted_discussion_not_null n NOT NULL discussion deferrable=false deferred=false valid=true inherit=true
+constraint notification_counted.notification_counted_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_counted.notification_counted_pkey p PRIMARY KEY (person_id, project_id, discussion, post) deferrable=false deferred=false valid=true inherit=false
+constraint notification_counted.notification_counted_post_not_null n NOT NULL post deferrable=false deferred=false valid=true inherit=true
+constraint notification_counted.notification_counted_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_counted.notification_counted_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_delivery.notification_delivery_attempts_check c CHECK ((attempts >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_delivery.notification_delivery_attempts_not_null n NOT NULL attempts deferrable=false deferred=false valid=true inherit=true
+constraint notification_delivery.notification_delivery_event_id_fkey f FOREIGN KEY (event_id) REFERENCES notification_event(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint notification_delivery.notification_delivery_event_id_not_null n NOT NULL event_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_delivery.notification_delivery_next_try_at_not_null n NOT NULL next_try_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_delivery.notification_delivery_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_delivery.notification_delivery_pkey p PRIMARY KEY (event_id, person_id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_digest.notification_digest_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest.notification_digest_day_not_null n NOT NULL day deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest.notification_digest_entries_check c CHECK ((entries >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest.notification_digest_entries_not_null n NOT NULL entries deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest.notification_digest_mail_id_not_null n NOT NULL mail_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest.notification_digest_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest.notification_digest_pkey p PRIMARY KEY (person_id, day) deferrable=false deferred=false valid=true inherit=false
+constraint notification_digest_failure.notification_digest_failure_attempts_check c CHECK ((attempts >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest_failure.notification_digest_failure_attempts_not_null n NOT NULL attempts deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest_failure.notification_digest_failure_failed_at_not_null n NOT NULL failed_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest_failure.notification_digest_failure_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_digest_failure.notification_digest_failure_pkey p PRIMARY KEY (person_id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_entry.notification_entry_count_restart_not_null n NOT NULL count_restart deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_digest_pending_not_null n NOT NULL digest_pending deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_discussion_not_null n NOT NULL discussion deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_first_post_not_null n NOT NULL first_post deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_last_actor_not_null n NOT NULL last_actor deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_last_post_not_null n NOT NULL last_post deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_entry.notification_entry_place_check c CHECK (\nCASE\n    WHEN ((slot = 'member'::text) OR (slot ~~ 'joined:%'::text)) THEN ((discussion = 0) AND (first_post = 0) AND (last_post = 0))\n    ELSE ((discussion >= 1) AND (first_post >= 1) AND (last_post >= 1))\nEND) deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_posts_check c CHECK ((posts >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_posts_not_null n NOT NULL posts deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_entry.notification_entry_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_proposal_check c CHECK ((proposal >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_reason_check c CHECK ((reason = ANY (ARRAY['activity'::text, 'concern'::text, 'quote'::text, 'mention'::text, 'declined'::text, 'request'::text, 'decision'::text, 'moved'::text, 'granted'::text, 'answered'::text, 'member'::text, 'position'::text, 'joined'::text, 'version'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_reason_not_null n NOT NULL reason deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_slot_check c CHECK (((slot = ANY (ARRAY['posts'::text, 'request'::text, 'declined'::text, 'moved'::text, 'answered'::text, 'member'::text, 'version'::text])) OR (slot ~~ 'decided:%'::text) OR (slot ~~ 'joined:%'::text) OR (slot ~~ 'position:%'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_slot_key u UNIQUE (person_id, project_id, discussion, slot) deferrable=false deferred=false valid=true inherit=false
+constraint notification_entry.notification_entry_slot_not_null n NOT NULL slot deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_entry.notification_entry_version_check c CHECK ((version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['PERSON'::text, 'AGENT'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_actor_not_null n NOT NULL actor deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_attempts_check c CHECK ((attempts >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_attempts_not_null n NOT NULL attempts deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_discussion_check c CHECK ((discussion >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_discussion_not_null n NOT NULL discussion deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_expanded_not_null n NOT NULL expanded deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_happened_at_not_null n NOT NULL happened_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_kind_check c CHECK ((kind = ANY (ARRAY['post'::text, 'mention'::text, 'quote'::text, 'concern'::text, 'resolved'::text, 'decision'::text, 'ask'::text, 'ask-declined'::text, 'moved'::text, 'answered'::text, 'position'::text, 'version'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_kind_not_null n NOT NULL kind deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_next_try_at_not_null n NOT NULL next_try_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_event.notification_event_post_check c CHECK ((post >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_post_not_null n NOT NULL post deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_project_not_null n NOT NULL project deferrable=false deferred=false valid=true inherit=true
+constraint notification_event.notification_event_proposal_check c CHECK ((proposal >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_feed_key.notification_feed_key_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_feed_key.notification_feed_key_key_hash_key u UNIQUE (key_hash) deferrable=false deferred=false valid=true inherit=false
+constraint notification_feed_key.notification_feed_key_key_hash_not_null n NOT NULL key_hash deferrable=false deferred=false valid=true inherit=true
+constraint notification_feed_key.notification_feed_key_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_feed_key.notification_feed_key_pkey p PRIMARY KEY (person_id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_mail_guard.notification_mail_guard_address_not_null n NOT NULL address deferrable=false deferred=false valid=true inherit=true
+constraint notification_mail_guard.notification_mail_guard_dedupe_key u UNIQUE (dedupe) deferrable=false deferred=false valid=true inherit=false
+constraint notification_mail_guard.notification_mail_guard_discussion_not_null n NOT NULL discussion deferrable=false deferred=false valid=true inherit=true
+constraint notification_mail_guard.notification_mail_guard_mail_id_fkey f FOREIGN KEY (mail_id) REFERENCES mail_outbox(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint notification_mail_guard.notification_mail_guard_mail_id_not_null n NOT NULL mail_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_mail_guard.notification_mail_guard_ordinal_check c CHECK (((ordinal IS NULL) OR (ordinal >= 0))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_mail_guard.notification_mail_guard_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_mail_guard.notification_mail_guard_pkey p PRIMARY KEY (mail_id, project_id, discussion) deferrable=false deferred=false valid=true inherit=false
+constraint notification_mail_guard.notification_mail_guard_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_settings.notification_settings_email_check c CHECK ((email = ANY (ARRAY['immediate'::text, 'daily'::text, 'off'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_settings.notification_settings_email_not_null n NOT NULL email deferrable=false deferred=false valid=true inherit=true
+constraint notification_settings.notification_settings_important_immediately_not_null n NOT NULL important_immediately deferrable=false deferred=false valid=true inherit=true
+constraint notification_settings.notification_settings_language_check c CHECK ((language ~ '^[a-z]{2,3}$'::text)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_settings.notification_settings_language_not_null n NOT NULL language deferrable=false deferred=false valid=true inherit=true
+constraint notification_settings.notification_settings_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_settings.notification_settings_pkey p PRIMARY KEY (person_id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_settings.notification_settings_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_check c CHECK (((target = 'project'::text) = (number = 0))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_level_check c CHECK ((level = ANY (ARRAY['all'::text, 'important'::text, 'none'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_level_not_null n NOT NULL level deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_number_check c CHECK ((number >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_number_not_null n NOT NULL number deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_origin_check c CHECK ((origin = ANY (ARRAY['chosen'::text, 'authored'::text, 'posted'::text, 'mentioned'::text, 'decided'::text, 'positioned'::text, 'member'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_origin_not_null n NOT NULL origin deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_pkey p PRIMARY KEY (person_id, project_id, target, number) deferrable=false deferred=false valid=true inherit=false
+constraint notification_subscription.notification_subscription_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint notification_subscription.notification_subscription_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_target_check c CHECK ((target = ANY (ARRAY['project'::text, 'proposal'::text, 'discussion'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_target_not_null n NOT NULL target deferrable=false deferred=false valid=true inherit=true
+constraint notification_subscription.notification_subscription_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint password_link.ck_password_link_purpose c CHECK (((purpose)::text = ANY ((ARRAY['RESET'::character varying, 'SET_UP'::character varying])::text[]))) deferrable=false deferred=false valid=true inherit=true
+constraint password_link.password_link_account_id_fkey f FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint password_link.password_link_account_id_not_null n NOT NULL account_id deferrable=false deferred=false valid=true inherit=true
+constraint password_link.password_link_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint password_link.password_link_expires_at_not_null n NOT NULL expires_at deferrable=false deferred=false valid=true inherit=true
+constraint password_link.password_link_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint password_link.password_link_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint password_link.password_link_purpose_not_null n NOT NULL purpose deferrable=false deferred=false valid=true inherit=true
+constraint password_link.password_link_token_hash_not_null n NOT NULL token_hash deferrable=false deferred=false valid=true inherit=true
+constraint password_link.uq_password_link_token u UNIQUE (token_hash) deferrable=false deferred=false valid=true inherit=false
+constraint position_post.position_post_pkey p PRIMARY KEY (post_id) deferrable=false deferred=false valid=true inherit=false
+constraint position_post.position_post_post_id_fkey f FOREIGN KEY (post_id) REFERENCES post(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint position_post.position_post_post_id_not_null n NOT NULL post_id deferrable=false deferred=false valid=true inherit=true
+constraint position_post.position_post_stance_check c CHECK ((stance = ANY (ARRAY['support'::text, 'concern'::text, 'objection'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint position_post.position_post_stance_not_null n NOT NULL stance deferrable=false deferred=false valid=true inherit=true
+constraint post.post_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint post.post_addressed_actor_kind_check1 c CHECK ((addressed_actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_addressed_by_marker_check c CHECK ((((addressed_actor_kind IS NULL) AND (addressed_agent IS NULL) AND (addressed_agent_token IS NULL)) OR ((addressed_by IS NOT NULL) AND ((addressed_actor_kind = 'agent'::text) = (addressed_agent IS NOT NULL)) AND ((addressed_agent_token IS NULL) OR (addressed_actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_after_decision_not_null n NOT NULL after_decision deferrable=false deferred=false valid=true inherit=true
+constraint post.post_author_id_not_null n NOT NULL author_id deferrable=false deferred=false valid=true inherit=true
+constraint post.post_body_not_null n NOT NULL body deferrable=false deferred=false valid=true inherit=true
+constraint post.post_check c CHECK (((reply_to IS NULL) OR (reply_to < seq))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_check1 c CHECK ((((anchor_section IS NULL) = (anchor_quote IS NULL)) AND ((anchor_section IS NULL) = (anchor_revision IS NULL)) AND ((anchor_section IS NULL) = (anchor_start IS NULL)) AND ((anchor_section IS NULL) = (anchor_end IS NULL)) AND ((anchor_section IS NULL) = (anchor_prefix IS NULL)) AND ((anchor_section IS NULL) = (anchor_suffix IS NULL)))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_check2 c CHECK (((anchor_start IS NULL) OR ((anchor_start >= 0) AND (anchor_end > anchor_start)))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_check3 c CHECK ((((concern IS NULL) OR (concern = 'open'::text)) = (concern_at IS NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_check4 c CHECK (((concern = 'overruled'::text) = (concern_decision IS NOT NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_check5 c CHECK ((((hidden_at IS NULL) = (hidden_by IS NULL)) AND ((hidden_at IS NULL) = (hidden_reason IS NULL)))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_check6 c CHECK (((addressed_in IS NULL) = (addressed_at IS NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_check7 c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_concern_actor_kind_check c CHECK ((concern_actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_concern_by_marker_check c CHECK ((((concern_actor_kind IS NULL) AND (concern_agent IS NULL) AND (concern_agent_token IS NULL)) OR ((concern_by IS NOT NULL) AND ((concern_actor_kind = 'agent'::text) = (concern_agent IS NOT NULL)) AND ((concern_agent_token IS NULL) OR (concern_actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_concern_check c CHECK ((concern = ANY (ARRAY['open'::text, 'resolved'::text, 'overruled'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint post.post_discussion_id_fkey f FOREIGN KEY (discussion_id) REFERENCES discussion(id) deferrable=false deferred=false valid=true inherit=false
+constraint post.post_discussion_id_not_null n NOT NULL discussion_id deferrable=false deferred=false valid=true inherit=true
+constraint post.post_discussion_id_reply_to_fkey f FOREIGN KEY (discussion_id, reply_to) REFERENCES post(discussion_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint post.post_discussion_id_seq_key u UNIQUE (discussion_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint post.post_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint post.post_kind_check c CHECK ((kind = ANY (ARRAY['comment'::text, 'review'::text, 'decision'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_kind_not_null n NOT NULL kind deferrable=false deferred=false valid=true inherit=true
+constraint post.post_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint post.post_quoted_complete c CHECK ((((quoted_seq IS NULL) = (quoted_version IS NULL)) AND ((quoted_seq IS NULL) = (quoted_excerpt IS NULL)))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_quoted_earlier c CHECK (((quoted_seq IS NULL) OR ((quoted_seq < seq) AND (quoted_version >= 1) AND ((length(quoted_excerpt) >= 1) AND (length(quoted_excerpt) <= 5001))))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_quoted_post f FOREIGN KEY (discussion_id, quoted_seq) REFERENCES post(discussion_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint post.post_reply_version c CHECK ((((reply_to IS NULL) = (reply_version IS NULL)) AND ((reply_version IS NULL) OR (reply_version >= 1)))) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_seq_check c CHECK ((seq >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_seq_not_null n NOT NULL seq deferrable=false deferred=false valid=true inherit=true
+constraint post.post_version_check c CHECK ((version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint post.post_version_not_null n NOT NULL version deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_actor_id_not_null n NOT NULL actor_id deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_at_not_null n NOT NULL at deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_marker_check c CHECK ((((actor_kind IS NULL) AND (agent IS NULL) AND (agent_token IS NULL)) OR (((actor_kind = 'agent'::text) = (agent IS NOT NULL)) AND ((agent_token IS NULL) OR (actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_note_not_null n NOT NULL note deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_pkey p PRIMARY KEY (post_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint post_addressed.post_addressed_post_id_fkey f FOREIGN KEY (post_id) REFERENCES post(id) deferrable=false deferred=false valid=true inherit=false
+constraint post_addressed.post_addressed_post_id_not_null n NOT NULL post_id deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_revision_check c CHECK ((revision >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_revision_not_null n NOT NULL revision deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_seq_check c CHECK ((seq >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint post_addressed.post_addressed_seq_not_null n NOT NULL seq deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_action_check c CHECK ((action = ANY (ARRAY['hidden'::text, 'restored'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_action_not_null n NOT NULL action deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_actor_id_not_null n NOT NULL actor_id deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_at_not_null n NOT NULL at deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_check c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_pkey p PRIMARY KEY (post_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint post_moderation.post_moderation_post_id_fkey f FOREIGN KEY (post_id) REFERENCES post(id) deferrable=false deferred=false valid=true inherit=false
+constraint post_moderation.post_moderation_post_id_not_null n NOT NULL post_id deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_reason_not_null n NOT NULL reason deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_seq_check c CHECK ((seq >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint post_moderation.post_moderation_seq_not_null n NOT NULL seq deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_actor_id_not_null n NOT NULL actor_id deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_at_not_null n NOT NULL at deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_body_not_null n NOT NULL body deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_check1 c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_pkey p PRIMARY KEY (post_id, version) deferrable=false deferred=false valid=true inherit=false
+constraint post_version.post_version_post_id_fkey f FOREIGN KEY (post_id) REFERENCES post(id) deferrable=false deferred=false valid=true inherit=false
+constraint post_version.post_version_post_id_not_null n NOT NULL post_id deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_version_check c CHECK ((version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint post_version.post_version_version_not_null n NOT NULL version deferrable=false deferred=false valid=true inherit=true
+constraint project.project_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint project.project_description_check c CHECK (((description IS NULL) OR ((char_length(description) >= 1) AND (char_length(description) <= 500)))) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint project.project_key_check c CHECK ((key ~ '^[a-z][a-z0-9-]{1,39}$'::text)) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_key_key u UNIQUE (key) deferrable=false deferred=false valid=true inherit=false
+constraint project.project_key_not_null n NOT NULL key deferrable=false deferred=false valid=true inherit=true
+constraint project.project_marker_check c CHECK ((((actor_kind IS NULL) AND (agent IS NULL) AND (agent_token IS NULL)) OR (((actor_kind = 'agent'::text) = (agent IS NOT NULL)) AND ((agent_token IS NULL) OR (actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_name_check c CHECK (((length(name) >= 1) AND (length(name) <= 120))) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_name_not_null n NOT NULL name deferrable=false deferred=false valid=true inherit=true
+constraint project.project_next_number_check c CHECK ((next_number >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_next_number_not_null n NOT NULL next_number deferrable=false deferred=false valid=true inherit=true
+constraint project.project_number_prefix_check c CHECK ((number_prefix ~ '^[A-Z][A-Z0-9]{0,9}$'::text)) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_number_prefix_not_null n NOT NULL number_prefix deferrable=false deferred=false valid=true inherit=true
+constraint project.project_number_width_check c CHECK (((number_width >= 1) AND (number_width <= 8))) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_number_width_not_null n NOT NULL number_width deferrable=false deferred=false valid=true inherit=true
+constraint project.project_owner_id_not_null n NOT NULL owner_id deferrable=false deferred=false valid=true inherit=true
+constraint project.project_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint project.project_template_exists f FOREIGN KEY (id, template_version) REFERENCES template_version(project_id, version) DEFERRABLE INITIALLY DEFERRED deferrable=true deferred=true valid=true inherit=false
+constraint project.project_template_version_check c CHECK ((template_version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_template_version_not_null n NOT NULL template_version deferrable=false deferred=false valid=true inherit=true
+constraint project.project_visibility_check c CHECK ((visibility = ANY (ARRAY['public'::text, 'private'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint project.project_visibility_not_null n NOT NULL visibility deferrable=false deferred=false valid=true inherit=true
+constraint project_decider.project_decider_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint project_decider.project_decider_pkey p PRIMARY KEY (project_id, person_id) deferrable=false deferred=false valid=true inherit=false
+constraint project_decider.project_decider_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint project_decider.project_decider_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_actor_id_not_null n NOT NULL actor_id deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_at_not_null n NOT NULL at deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_check c CHECK (((actor_kind = 'agent'::text) = (agent IS NOT NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_check1 c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_deciders_not_null n NOT NULL deciders deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_pkey p PRIMARY KEY (project_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint project_decider_change.project_decider_change_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint project_decider_change.project_decider_change_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_seq_check c CHECK ((seq >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint project_decider_change.project_decider_change_seq_not_null n NOT NULL seq deferrable=false deferred=false valid=true inherit=true
+constraint project_member.project_member_added_at_not_null n NOT NULL added_at deferrable=false deferred=false valid=true inherit=true
+constraint project_member.project_member_added_by_not_null n NOT NULL added_by deferrable=false deferred=false valid=true inherit=true
+constraint project_member.project_member_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint project_member.project_member_pkey p PRIMARY KEY (project_id, person_id) deferrable=false deferred=false valid=true inherit=false
+constraint project_member.project_member_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint project_member.project_member_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint project_member.project_member_role_check c CHECK ((role = ANY (ARRAY['reader'::text, 'member'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint project_member.project_member_role_not_null n NOT NULL role deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_created_by_not_null n NOT NULL created_by deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_format_check c CHECK ((draft_format >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_format_not_null n NOT NULL draft_format deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_not_null n NOT NULL draft deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_template_version_check c CHECK ((draft_template_version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_template_version_not_null n NOT NULL draft_template_version deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_updated_at_not_null n NOT NULL draft_updated_at deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_updated_by_not_null n NOT NULL draft_updated_by deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_version_check c CHECK ((draft_version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_draft_version_not_null n NOT NULL draft_version deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_head_revision_check c CHECK ((head_revision >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_head_revision_not_null n NOT NULL head_revision deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_number_check c CHECK ((number >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_number_not_null n NOT NULL number deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal.proposal_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal.proposal_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_project_id_number_key u UNIQUE (project_id, number) deferrable=false deferred=false valid=true inherit=false
+constraint proposal.proposal_state_entered_at_not_null n NOT NULL state_entered_at deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_state_not_null n NOT NULL state deferrable=false deferred=false valid=true inherit=true
+constraint proposal.proposal_title_not_null n NOT NULL title deferrable=false deferred=false valid=true inherit=true
+constraint proposal_author.proposal_author_added_at_not_null n NOT NULL added_at deferrable=false deferred=false valid=true inherit=true
+constraint proposal_author.proposal_author_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal_author.proposal_author_pkey p PRIMARY KEY (proposal_id, person_id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_author.proposal_author_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_author.proposal_author_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_check c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_pkey p PRIMARY KEY (proposal_id, revision, person_id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_position.proposal_position_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_proposal_id_revision_fkey f FOREIGN KEY (proposal_id, revision) REFERENCES revision(proposal_id, number) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_position.proposal_position_revision_not_null n NOT NULL revision deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_set_at_not_null n NOT NULL set_at deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_stance_check c CHECK ((stance = ANY (ARRAY['support'::text, 'concern'::text, 'objection'::text, 'withdrawn'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint proposal_position.proposal_position_stance_not_null n NOT NULL stance deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_activity_at_not_null n NOT NULL activity_at deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_authors_not_null n NOT NULL authors deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_body_not_null n NOT NULL body deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_document_not_null n NOT NULL document deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_fields_not_null n NOT NULL fields deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_lead_not_null n NOT NULL lead deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_number_check c CHECK ((number >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_number_not_null n NOT NULL number deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_pkey p PRIMARY KEY (proposal_id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_search.proposal_search_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_search.proposal_search_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_project_id_number_key u UNIQUE (project_id, number) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_search.proposal_search_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_search.proposal_search_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_state_not_null n NOT NULL state deferrable=false deferred=false valid=true inherit=true
+constraint proposal_search.proposal_search_title_not_null n NOT NULL title deferrable=false deferred=false valid=true inherit=true
+constraint proposal_seen.proposal_seen_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal_seen.proposal_seen_pkey p PRIMARY KEY (proposal_id, person_id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_seen.proposal_seen_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint proposal_seen.proposal_seen_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint proposal_seen.proposal_seen_seen_at_not_null n NOT NULL seen_at deferrable=false deferred=false valid=true inherit=true
+constraint proposal_seen.proposal_seen_version_check c CHECK ((version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint proposal_seen.proposal_seen_version_not_null n NOT NULL version deferrable=false deferred=false valid=true inherit=true
+constraint recovery_code.recovery_code_account_id_fkey f FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint recovery_code.recovery_code_account_id_not_null n NOT NULL account_id deferrable=false deferred=false valid=true inherit=true
+constraint recovery_code.recovery_code_code_hash_not_null n NOT NULL code_hash deferrable=false deferred=false valid=true inherit=true
+constraint recovery_code.recovery_code_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint recovery_code.recovery_code_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint recovery_code.recovery_code_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint registration.ck_registration_email c CHECK (((email)::text = lower((email)::text))) deferrable=false deferred=false valid=true inherit=true
+constraint registration.registration_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint registration.registration_display_name_not_null n NOT NULL display_name deferrable=false deferred=false valid=true inherit=true
+constraint registration.registration_email_not_null n NOT NULL email deferrable=false deferred=false valid=true inherit=true
+constraint registration.registration_expires_at_not_null n NOT NULL expires_at deferrable=false deferred=false valid=true inherit=true
+constraint registration.registration_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint registration.registration_password_hash_not_null n NOT NULL password_hash deferrable=false deferred=false valid=true inherit=true
+constraint registration.registration_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint registration.registration_token_hash_not_null n NOT NULL token_hash deferrable=false deferred=false valid=true inherit=true
+constraint registration.registration_username_not_null n NOT NULL username deferrable=false deferred=false valid=true inherit=true
+constraint registration.uq_registration_token u UNIQUE (token_hash) deferrable=false deferred=false valid=true inherit=false
+constraint review_extension.review_extension_actor_id_not_null n NOT NULL actor_id deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_at_not_null n NOT NULL at deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_check c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_discussion_id_not_null n NOT NULL discussion_id deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_discussion_id_round_fkey f FOREIGN KEY (discussion_id, round) REFERENCES review_round(discussion_id, round) deferrable=false deferred=false valid=true inherit=false
+constraint review_extension.review_extension_new_ends_on_not_null n NOT NULL new_ends_on deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_old_ends_on_not_null n NOT NULL old_ends_on deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_pkey p PRIMARY KEY (discussion_id, round, seq) deferrable=false deferred=false valid=true inherit=false
+constraint review_extension.review_extension_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_proposal_id_trail_seq_fkey f FOREIGN KEY (proposal_id, trail_seq) REFERENCES trail_entry(proposal_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint review_extension.review_extension_reason_not_null n NOT NULL reason deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_round_not_null n NOT NULL round deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_seq_check c CHECK ((seq >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_seq_not_null n NOT NULL seq deferrable=false deferred=false valid=true inherit=true
+constraint review_extension.review_extension_trail_seq_not_null n NOT NULL trail_seq deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_check c CHECK (((actor_kind = 'agent'::text) = (agent IS NOT NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_check1 c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_closed_not_null n NOT NULL closed deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_discussion_id_fkey f FOREIGN KEY (discussion_id) REFERENCES discussion(id) deferrable=false deferred=false valid=true inherit=false
+constraint review_round.review_round_discussion_id_not_null n NOT NULL discussion_id deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_discussion_id_post_seq_fkey f FOREIGN KEY (discussion_id, post_seq) REFERENCES post(discussion_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint review_round.review_round_ends_on_not_null n NOT NULL ends_on deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_opened_at_not_null n NOT NULL opened_at deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_opened_by_not_null n NOT NULL opened_by deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_pkey p PRIMARY KEY (discussion_id, round) deferrable=false deferred=false valid=true inherit=false
+constraint review_round.review_round_revision_check c CHECK ((revision >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_round_check c CHECK ((round >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint review_round.review_round_round_not_null n NOT NULL round deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_author_id_not_null n NOT NULL author_id deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_check c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_content_not_null n NOT NULL content deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_format_check c CHECK ((format >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_format_not_null n NOT NULL format deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_message_not_null n NOT NULL message deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_number_check c CHECK ((number >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_number_not_null n NOT NULL number deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_pkey p PRIMARY KEY (proposal_id, number) deferrable=false deferred=false valid=true inherit=false
+constraint revision.revision_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint revision.revision_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_template_version_check c CHECK ((template_version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint revision.revision_template_version_not_null n NOT NULL template_version deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_name_check c CHECK (((char_length(name) >= 1) AND (char_length(name) <= 60))) deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_name_not_null n NOT NULL name deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_number_check c CHECK ((number >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_number_not_null n NOT NULL number deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_pkey p PRIMARY KEY (project_id, person_id, number) deferrable=false deferred=false valid=true inherit=false
+constraint saved_view.saved_view_position_check c CHECK (("position" >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_position_not_null n NOT NULL "position" deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint saved_view.saved_view_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_query_check c CHECK ((char_length(query) <= 500)) deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_query_not_null n NOT NULL query deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_version_check c CHECK ((version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint saved_view.saved_view_version_not_null n NOT NULL version deferrable=false deferred=false valid=true inherit=true
+constraint saved_view_counter.saved_view_counter_last_number_check c CHECK ((last_number >= 0)) deferrable=false deferred=false valid=true inherit=true
+constraint saved_view_counter.saved_view_counter_last_number_not_null n NOT NULL last_number deferrable=false deferred=false valid=true inherit=true
+constraint saved_view_counter.saved_view_counter_person_id_not_null n NOT NULL person_id deferrable=false deferred=false valid=true inherit=true
+constraint saved_view_counter.saved_view_counter_pkey p PRIMARY KEY (project_id, person_id) deferrable=false deferred=false valid=true inherit=false
+constraint saved_view_counter.saved_view_counter_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint saved_view_counter.saved_view_counter_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint secret_key_check.secret_key_check_check_value_not_null n NOT NULL check_value deferrable=false deferred=false valid=true inherit=true
+constraint secret_key_check.secret_key_check_checked_at_not_null n NOT NULL checked_at deferrable=false deferred=false valid=true inherit=true
+constraint secret_key_check.secret_key_check_id_check c CHECK ((id = 1)) deferrable=false deferred=false valid=true inherit=true
+constraint secret_key_check.secret_key_check_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint secret_key_check.secret_key_check_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint security_event.security_event_details_not_null n NOT NULL details deferrable=false deferred=false valid=true inherit=true
+constraint security_event.security_event_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint security_event.security_event_kind_not_null n NOT NULL kind deferrable=false deferred=false valid=true inherit=true
+constraint security_event.security_event_occurred_at_not_null n NOT NULL occurred_at deferrable=false deferred=false valid=true inherit=true
+constraint security_event.security_event_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint sign_in_provider.ck_sign_in_provider_type c CHECK (((type)::text = ANY ((ARRAY['OIDC'::character varying, 'GITHUB'::character varying])::text[]))) deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_allow_new_accounts_not_null n NOT NULL allow_new_accounts deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_authorization_uri_not_null n NOT NULL authorization_uri deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_client_id_not_null n NOT NULL client_id deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_enabled_not_null n NOT NULL enabled deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_iss_parameter_not_null n NOT NULL iss_parameter deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_issuer_not_null n NOT NULL issuer deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_label_not_null n NOT NULL label deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+constraint sign_in_provider.sign_in_provider_preset_not_null n NOT NULL preset deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_provider_key_not_null n NOT NULL provider_key deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_token_uri_not_null n NOT NULL token_uri deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_type_not_null n NOT NULL type deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_updated_at_not_null n NOT NULL updated_at deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.sign_in_provider_version_not_null n NOT NULL version deferrable=false deferred=false valid=true inherit=true
+constraint sign_in_provider.uq_sign_in_provider_key u UNIQUE (provider_key) deferrable=false deferred=false valid=true inherit=false
+constraint spring_session.spring_session_creation_time_not_null n NOT NULL creation_time deferrable=false deferred=false valid=true inherit=true
+constraint spring_session.spring_session_expiry_time_not_null n NOT NULL expiry_time deferrable=false deferred=false valid=true inherit=true
+constraint spring_session.spring_session_last_access_time_not_null n NOT NULL last_access_time deferrable=false deferred=false valid=true inherit=true
+constraint spring_session.spring_session_max_inactive_interval_not_null n NOT NULL max_inactive_interval deferrable=false deferred=false valid=true inherit=true
+constraint spring_session.spring_session_pk p PRIMARY KEY (primary_id) deferrable=false deferred=false valid=true inherit=false
+constraint spring_session.spring_session_primary_id_not_null n NOT NULL primary_id deferrable=false deferred=false valid=true inherit=true
+constraint spring_session.spring_session_session_id_not_null n NOT NULL session_id deferrable=false deferred=false valid=true inherit=true
+constraint spring_session_attributes.spring_session_attributes_attribute_bytes_not_null n NOT NULL attribute_bytes deferrable=false deferred=false valid=true inherit=true
+constraint spring_session_attributes.spring_session_attributes_attribute_name_not_null n NOT NULL attribute_name deferrable=false deferred=false valid=true inherit=true
+constraint spring_session_attributes.spring_session_attributes_fk f FOREIGN KEY (session_primary_id) REFERENCES spring_session(primary_id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint spring_session_attributes.spring_session_attributes_pk p PRIMARY KEY (session_primary_id, attribute_name) deferrable=false deferred=false valid=true inherit=false
+constraint spring_session_attributes.spring_session_attributes_session_primary_id_not_null n NOT NULL session_primary_id deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_changes_not_null n NOT NULL changes deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_created_by_not_null n NOT NULL created_by deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_definition_not_null n NOT NULL definition deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_format_check c CHECK ((format >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_format_not_null n NOT NULL format deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_marker_check c CHECK ((((actor_kind IS NULL) AND (agent IS NULL) AND (agent_token IS NULL)) OR (((actor_kind = 'agent'::text) = (agent IS NOT NULL)) AND ((agent_token IS NULL) OR (actor_kind = 'agent'::text))))) deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_pkey p PRIMARY KEY (project_id, version) deferrable=false deferred=false valid=true inherit=false
+constraint template_version.template_version_project_id_fkey f FOREIGN KEY (project_id) REFERENCES project(id) deferrable=false deferred=false valid=true inherit=false
+constraint template_version.template_version_project_id_not_null n NOT NULL project_id deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_version_check c CHECK ((version >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint template_version.template_version_version_not_null n NOT NULL version deferrable=false deferred=false valid=true inherit=true
+constraint totp_secret.totp_secret_account_id_fkey f FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint totp_secret.totp_secret_account_id_not_null n NOT NULL account_id deferrable=false deferred=false valid=true inherit=true
+constraint totp_secret.totp_secret_created_at_not_null n NOT NULL created_at deferrable=false deferred=false valid=true inherit=true
+constraint totp_secret.totp_secret_last_step_not_null n NOT NULL last_step deferrable=false deferred=false valid=true inherit=true
+constraint totp_secret.totp_secret_pkey p PRIMARY KEY (account_id) deferrable=false deferred=false valid=true inherit=false
+constraint totp_secret.totp_secret_secret_not_null n NOT NULL secret deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_actor_id_not_null n NOT NULL actor_id deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_actor_kind_check c CHECK ((actor_kind = ANY (ARRAY['person'::text, 'agent'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_actor_kind_not_null n NOT NULL actor_kind deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_at_not_null n NOT NULL at deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_check c CHECK (((kind = 'created'::text) = (from_state IS NULL))) deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_check1 c CHECK (((agent_token IS NULL) OR (actor_kind = 'agent'::text))) deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_kind_check c CHECK ((kind = ANY (ARRAY['created'::text, 'transition'::text, 'renamed'::text, 'asked'::text, 'imported'::text, 'review-opened'::text, 'review-extended'::text, 'review-closed'::text, 'ask-declined'::text]))) deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_kind_not_null n NOT NULL kind deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_open_positions_not_null n NOT NULL open_positions deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_pkey p PRIMARY KEY (proposal_id, seq) deferrable=false deferred=false valid=true inherit=false
+constraint trail_entry.trail_entry_proposal_id_fkey f FOREIGN KEY (proposal_id) REFERENCES proposal(id) deferrable=false deferred=false valid=true inherit=false
+constraint trail_entry.trail_entry_proposal_id_not_null n NOT NULL proposal_id deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_reason_not_null n NOT NULL reason deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_seq_check c CHECK ((seq >= 1)) deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_seq_not_null n NOT NULL seq deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_template_version_not_null n NOT NULL template_version deferrable=false deferred=false valid=true inherit=true
+constraint trail_entry.trail_entry_to_state_not_null n NOT NULL to_state deferrable=false deferred=false valid=true inherit=true
+constraint user_credentials.user_credentials_backup_eligible_not_null n NOT NULL backup_eligible deferrable=false deferred=false valid=true inherit=true
+constraint user_credentials.user_credentials_backup_state_not_null n NOT NULL backup_state deferrable=false deferred=false valid=true inherit=true
+constraint user_credentials.user_credentials_credential_id_not_null n NOT NULL credential_id deferrable=false deferred=false valid=true inherit=true
+constraint user_credentials.user_credentials_label_not_null n NOT NULL label deferrable=false deferred=false valid=true inherit=true
+constraint user_credentials.user_credentials_pkey p PRIMARY KEY (credential_id) deferrable=false deferred=false valid=true inherit=false
+constraint user_credentials.user_credentials_public_key_not_null n NOT NULL public_key deferrable=false deferred=false valid=true inherit=true
+constraint user_credentials.user_credentials_user_entity_user_id_fkey f FOREIGN KEY (user_entity_user_id) REFERENCES user_entities(id) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint user_credentials.user_credentials_user_entity_user_id_not_null n NOT NULL user_entity_user_id deferrable=false deferred=false valid=true inherit=true
+constraint user_entities.uq_user_entities_name u UNIQUE (name) deferrable=false deferred=false valid=true inherit=false
+constraint user_entities.user_entities_id_not_null n NOT NULL id deferrable=false deferred=false valid=true inherit=true
+constraint user_entities.user_entities_name_fkey f FOREIGN KEY (name) REFERENCES account(username) ON DELETE CASCADE deferrable=false deferred=false valid=true inherit=false
+constraint user_entities.user_entities_name_not_null n NOT NULL name deferrable=false deferred=false valid=true inherit=true
+constraint user_entities.user_entities_pkey p PRIMARY KEY (id) deferrable=false deferred=false valid=true inherit=false
+index account.account_pkey CREATE UNIQUE INDEX account_pkey ON public.account USING btree (id)
+index account.uq_account_email CREATE UNIQUE INDEX uq_account_email ON public.account USING btree (email)
+index account.uq_account_username CREATE UNIQUE INDEX uq_account_username ON public.account USING btree (username)
+index account_identity.account_identity_pkey CREATE UNIQUE INDEX account_identity_pkey ON public.account_identity USING btree (id)
+index account_identity.ix_account_identity_account CREATE INDEX ix_account_identity_account ON public.account_identity USING btree (account_id)
+index account_identity.uq_account_identity_account CREATE UNIQUE INDEX uq_account_identity_account ON public.account_identity USING btree (provider_id, account_id)
+index account_identity.uq_account_identity_subject CREATE UNIQUE INDEX uq_account_identity_subject ON public.account_identity USING btree (provider_id, issuer, subject)
+index agent_token.agent_token_pkey CREATE UNIQUE INDEX agent_token_pkey ON public.agent_token USING btree (id)
+index agent_token.ix_agent_token_account CREATE INDEX ix_agent_token_account ON public.agent_token USING btree (account_id, created_at)
+index agent_token.uq_agent_token_hash CREATE UNIQUE INDEX uq_agent_token_hash ON public.agent_token USING btree (token_hash)
+index agent_token.uq_agent_token_live_name CREATE UNIQUE INDEX uq_agent_token_live_name ON public.agent_token USING btree (account_id, lower((name)::text)) WHERE (revoked_at IS NULL)
+index decision.decision_pkey CREATE UNIQUE INDEX decision_pkey ON public.decision USING btree (discussion_id, post_seq)
+index default_project.default_project_pkey CREATE UNIQUE INDEX default_project_pkey ON public.default_project USING btree (singleton)
+index discussion.discussion_pkey CREATE UNIQUE INDEX discussion_pkey ON public.discussion USING btree (id)
+index discussion.discussion_project_id_number_key CREATE UNIQUE INDEX discussion_project_id_number_key ON public.discussion USING btree (project_id, number)
+index discussion.discussion_project_kind CREATE INDEX discussion_project_kind ON public.discussion USING btree (project_id, kind, number)
+index discussion.discussion_promoted_to_key CREATE UNIQUE INDEX discussion_promoted_to_key ON public.discussion USING btree (promoted_to)
+index discussion.discussion_proposal_id_key CREATE UNIQUE INDEX discussion_proposal_id_key ON public.discussion USING btree (proposal_id)
+index discussion_numbering.discussion_numbering_pkey CREATE UNIQUE INDEX discussion_numbering_pkey ON public.discussion_numbering USING btree (project_id)
+index discussion_read.discussion_read_pkey CREATE UNIQUE INDEX discussion_read_pkey ON public.discussion_read USING btree (discussion_id, person_id)
+index discussion_resolution.discussion_resolution_pkey CREATE UNIQUE INDEX discussion_resolution_pkey ON public.discussion_resolution USING btree (discussion_id, seq)
+index email_change.email_change_pkey CREATE UNIQUE INDEX email_change_pkey ON public.email_change USING btree (account_id)
+index email_change.email_change_token_hash_key CREATE UNIQUE INDEX email_change_token_hash_key ON public.email_change USING btree (token_hash)
+index exchange_base.exchange_base_pkey CREATE UNIQUE INDEX exchange_base_pkey ON public.exchange_base USING btree (proposal_id, file_sha256)
+index exchange_file.exchange_file_pkey CREATE UNIQUE INDEX exchange_file_pkey ON public.exchange_file USING btree (project_id, name)
+index exchange_format.exchange_format_pkey CREATE UNIQUE INDEX exchange_format_pkey ON public.exchange_format USING btree (project_id)
+index exchange_sync.exchange_sync_pkey CREATE UNIQUE INDEX exchange_sync_pkey ON public.exchange_sync USING btree (proposal_id)
+index instance_setting.instance_setting_pkey CREATE UNIQUE INDEX instance_setting_pkey ON public.instance_setting USING btree (name)
+index invitation.invitation_pkey CREATE UNIQUE INDEX invitation_pkey ON public.invitation USING btree (id)
+index invitation.ix_invitation_email CREATE INDEX ix_invitation_email ON public.invitation USING btree (email)
+index invitation.ix_invitation_project CREATE INDEX ix_invitation_project ON public.invitation USING btree (project_id) WHERE ((project_id IS NOT NULL) AND (used_at IS NULL) AND (withdrawn_at IS NULL))
+index invitation.uq_invitation_token CREATE UNIQUE INDEX uq_invitation_token ON public.invitation USING btree (token_hash)
+index mail_delivery_mode.mail_delivery_mode_pkey CREATE UNIQUE INDEX mail_delivery_mode_pkey ON public.mail_delivery_mode USING btree (recipient_key)
+index mail_digest_item.mail_digest_item_digest CREATE INDEX mail_digest_item_digest ON public.mail_digest_item USING btree (digest_id)
+index mail_digest_item.mail_digest_item_pkey CREATE UNIQUE INDEX mail_digest_item_pkey ON public.mail_digest_item USING btree (id)
+index mail_digest_item.mail_digest_item_waiting CREATE INDEX mail_digest_item_waiting ON public.mail_digest_item USING btree (recipient_key, created_at) WHERE (digest_id IS NULL)
+index mail_outbox.mail_outbox_due CREATE INDEX mail_outbox_due ON public.mail_outbox USING btree (next_try_at) WHERE (status = 'PENDING'::text)
+index mail_outbox.mail_outbox_finished CREATE INDEX mail_outbox_finished ON public.mail_outbox USING btree (finished_at) WHERE (status <> 'PENDING'::text)
+index mail_outbox.mail_outbox_pkey CREATE UNIQUE INDEX mail_outbox_pkey ON public.mail_outbox USING btree (id)
+index notification_counted.notification_counted_pkey CREATE UNIQUE INDEX notification_counted_pkey ON public.notification_counted USING btree (person_id, project_id, discussion, post)
+index notification_delivery.notification_delivery_due CREATE INDEX notification_delivery_due ON public.notification_delivery USING btree (next_try_at, event_id, person_id)
+index notification_delivery.notification_delivery_pkey CREATE UNIQUE INDEX notification_delivery_pkey ON public.notification_delivery USING btree (event_id, person_id)
+index notification_digest.notification_digest_pkey CREATE UNIQUE INDEX notification_digest_pkey ON public.notification_digest USING btree (person_id, day)
+index notification_digest_failure.notification_digest_failure_pkey CREATE UNIQUE INDEX notification_digest_failure_pkey ON public.notification_digest_failure USING btree (person_id)
+index notification_entry.notification_entry_digest CREATE INDEX notification_entry_digest ON public.notification_entry USING btree (person_id) WHERE digest_pending
+index notification_entry.notification_entry_inbox CREATE INDEX notification_entry_inbox ON public.notification_entry USING btree (person_id, updated_at DESC, id DESC)
+index notification_entry.notification_entry_pkey CREATE UNIQUE INDEX notification_entry_pkey ON public.notification_entry USING btree (id)
+index notification_entry.notification_entry_read CREATE INDEX notification_entry_read ON public.notification_entry USING btree (read_at) WHERE (read_at IS NOT NULL)
+index notification_entry.notification_entry_slot_key CREATE UNIQUE INDEX notification_entry_slot_key ON public.notification_entry USING btree (person_id, project_id, discussion, slot)
+index notification_entry.notification_entry_unread CREATE INDEX notification_entry_unread ON public.notification_entry USING btree (person_id) WHERE (read_at IS NULL)
+index notification_event.notification_event_due CREATE INDEX notification_event_due ON public.notification_event USING btree (next_try_at, id) WHERE (NOT expanded)
+index notification_event.notification_event_pkey CREATE UNIQUE INDEX notification_event_pkey ON public.notification_event USING btree (id)
+index notification_feed_key.notification_feed_key_key_hash_key CREATE UNIQUE INDEX notification_feed_key_key_hash_key ON public.notification_feed_key USING btree (key_hash)
+index notification_feed_key.notification_feed_key_pkey CREATE UNIQUE INDEX notification_feed_key_pkey ON public.notification_feed_key USING btree (person_id)
+index notification_mail_guard.notification_mail_guard_dedupe_key CREATE UNIQUE INDEX notification_mail_guard_dedupe_key ON public.notification_mail_guard USING btree (dedupe)
+index notification_mail_guard.notification_mail_guard_pkey CREATE UNIQUE INDEX notification_mail_guard_pkey ON public.notification_mail_guard USING btree (mail_id, project_id, discussion)
+index notification_settings.notification_settings_pkey CREATE UNIQUE INDEX notification_settings_pkey ON public.notification_settings USING btree (person_id)
+index notification_subscription.notification_subscription_item CREATE INDEX notification_subscription_item ON public.notification_subscription USING btree (project_id, target, number)
+index notification_subscription.notification_subscription_pkey CREATE UNIQUE INDEX notification_subscription_pkey ON public.notification_subscription USING btree (person_id, project_id, target, number)
+index password_link.ix_password_link_account CREATE INDEX ix_password_link_account ON public.password_link USING btree (account_id, purpose)
+index password_link.password_link_pkey CREATE UNIQUE INDEX password_link_pkey ON public.password_link USING btree (id)
+index password_link.uq_password_link_token CREATE UNIQUE INDEX uq_password_link_token ON public.password_link USING btree (token_hash)
+index position_post.position_post_pkey CREATE UNIQUE INDEX position_post_pkey ON public.position_post USING btree (post_id)
+index post.post_discussion_id_seq_key CREATE UNIQUE INDEX post_discussion_id_seq_key ON public.post USING btree (discussion_id, seq)
+index post.post_pkey CREATE UNIQUE INDEX post_pkey ON public.post USING btree (id)
+index post_addressed.post_addressed_pkey CREATE UNIQUE INDEX post_addressed_pkey ON public.post_addressed USING btree (post_id, seq)
+index post_moderation.post_moderation_pkey CREATE UNIQUE INDEX post_moderation_pkey ON public.post_moderation USING btree (post_id, seq)
+index post_version.post_version_pkey CREATE UNIQUE INDEX post_version_pkey ON public.post_version USING btree (post_id, version)
+index project.project_key_key CREATE UNIQUE INDEX project_key_key ON public.project USING btree (key)
+index project.project_pkey CREATE UNIQUE INDEX project_pkey ON public.project USING btree (id)
+index project_decider.project_decider_pkey CREATE UNIQUE INDEX project_decider_pkey ON public.project_decider USING btree (project_id, person_id)
+index project_decider_change.project_decider_change_pkey CREATE UNIQUE INDEX project_decider_change_pkey ON public.project_decider_change USING btree (project_id, seq)
+index project_member.project_member_pkey CREATE UNIQUE INDEX project_member_pkey ON public.project_member USING btree (project_id, person_id)
+index proposal.proposal_pkey CREATE UNIQUE INDEX proposal_pkey ON public.proposal USING btree (id)
+index proposal.proposal_project_id_number_key CREATE UNIQUE INDEX proposal_project_id_number_key ON public.proposal USING btree (project_id, number)
+index proposal.proposal_project_state CREATE INDEX proposal_project_state ON public.proposal USING btree (project_id, state)
+index proposal_author.proposal_author_pkey CREATE UNIQUE INDEX proposal_author_pkey ON public.proposal_author USING btree (proposal_id, person_id)
+index proposal_position.proposal_position_pkey CREATE UNIQUE INDEX proposal_position_pkey ON public.proposal_position USING btree (proposal_id, revision, person_id)
+index proposal_search.proposal_search_authors CREATE INDEX proposal_search_authors ON public.proposal_search USING gin (authors)
+index proposal_search.proposal_search_decided CREATE INDEX proposal_search_decided ON public.proposal_search USING btree (project_id, decided_at DESC, number DESC)
+index proposal_search.proposal_search_document CREATE INDEX proposal_search_document ON public.proposal_search USING gin (document)
+index proposal_search.proposal_search_number_text CREATE INDEX proposal_search_number_text ON public.proposal_search USING btree (project_id, ((number)::text) text_pattern_ops)
+index proposal_search.proposal_search_pkey CREATE UNIQUE INDEX proposal_search_pkey ON public.proposal_search USING btree (proposal_id)
+index proposal_search.proposal_search_project_id_number_key CREATE UNIQUE INDEX proposal_search_project_id_number_key ON public.proposal_search USING btree (project_id, number)
+index proposal_search.proposal_search_recent CREATE INDEX proposal_search_recent ON public.proposal_search USING btree (project_id, activity_at DESC, number DESC)
+index proposal_search.proposal_search_state CREATE INDEX proposal_search_state ON public.proposal_search USING btree (project_id, state)
+index proposal_search.proposal_search_title_trigram CREATE INDEX proposal_search_title_trigram ON public.proposal_search USING gin (lower(title) gin_trgm_ops)
+index proposal_seen.proposal_seen_pkey CREATE UNIQUE INDEX proposal_seen_pkey ON public.proposal_seen USING btree (proposal_id, person_id)
+index recovery_code.ix_recovery_code_account CREATE INDEX ix_recovery_code_account ON public.recovery_code USING btree (account_id)
+index recovery_code.recovery_code_pkey CREATE UNIQUE INDEX recovery_code_pkey ON public.recovery_code USING btree (id)
+index registration.ix_registration_email CREATE INDEX ix_registration_email ON public.registration USING btree (email)
+index registration.registration_pkey CREATE UNIQUE INDEX registration_pkey ON public.registration USING btree (id)
+index registration.uq_registration_token CREATE UNIQUE INDEX uq_registration_token ON public.registration USING btree (token_hash)
+index review_extension.review_extension_pkey CREATE UNIQUE INDEX review_extension_pkey ON public.review_extension USING btree (discussion_id, round, seq)
+index review_round.review_round_one_open CREATE UNIQUE INDEX review_round_one_open ON public.review_round USING btree (discussion_id) WHERE (NOT closed)
+index review_round.review_round_pkey CREATE UNIQUE INDEX review_round_pkey ON public.review_round USING btree (discussion_id, round)
+index revision.revision_pkey CREATE UNIQUE INDEX revision_pkey ON public.revision USING btree (proposal_id, number)
+index saved_view.saved_view_name CREATE UNIQUE INDEX saved_view_name ON public.saved_view USING btree (project_id, person_id, lower(name))
+index saved_view.saved_view_pkey CREATE UNIQUE INDEX saved_view_pkey ON public.saved_view USING btree (project_id, person_id, number)
+index saved_view_counter.saved_view_counter_pkey CREATE UNIQUE INDEX saved_view_counter_pkey ON public.saved_view_counter USING btree (project_id, person_id)
+index secret_key_check.secret_key_check_pkey CREATE UNIQUE INDEX secret_key_check_pkey ON public.secret_key_check USING btree (id)
+index security_event.ix_security_event_actor CREATE INDEX ix_security_event_actor ON public.security_event USING btree (actor_id, id)
+index security_event.ix_security_event_kind CREATE INDEX ix_security_event_kind ON public.security_event USING btree (kind, id)
+index security_event.ix_security_event_subject CREATE INDEX ix_security_event_subject ON public.security_event USING btree (subject_id, id)
+index security_event.ix_security_event_time CREATE INDEX ix_security_event_time ON public.security_event USING btree (occurred_at)
+index security_event.security_event_pkey CREATE UNIQUE INDEX security_event_pkey ON public.security_event USING btree (id)
+index sign_in_provider.sign_in_provider_pkey CREATE UNIQUE INDEX sign_in_provider_pkey ON public.sign_in_provider USING btree (id)
+index sign_in_provider.uq_sign_in_provider_key CREATE UNIQUE INDEX uq_sign_in_provider_key ON public.sign_in_provider USING btree (provider_key)
+index spring_session.spring_session_ix1 CREATE UNIQUE INDEX spring_session_ix1 ON public.spring_session USING btree (session_id)
+index spring_session.spring_session_ix2 CREATE INDEX spring_session_ix2 ON public.spring_session USING btree (expiry_time)
+index spring_session.spring_session_ix3 CREATE INDEX spring_session_ix3 ON public.spring_session USING btree (principal_name)
+index spring_session.spring_session_pk CREATE UNIQUE INDEX spring_session_pk ON public.spring_session USING btree (primary_id)
+index spring_session_attributes.spring_session_attributes_pk CREATE UNIQUE INDEX spring_session_attributes_pk ON public.spring_session_attributes USING btree (session_primary_id, attribute_name)
+index template_version.template_version_pkey CREATE UNIQUE INDEX template_version_pkey ON public.template_version USING btree (project_id, version)
+index totp_secret.totp_secret_pkey CREATE UNIQUE INDEX totp_secret_pkey ON public.totp_secret USING btree (account_id)
+index trail_entry.trail_entry_pkey CREATE UNIQUE INDEX trail_entry_pkey ON public.trail_entry USING btree (proposal_id, seq)
+index user_credentials.ix_user_credentials_user CREATE INDEX ix_user_credentials_user ON public.user_credentials USING btree (user_entity_user_id)
+index user_credentials.user_credentials_pkey CREATE UNIQUE INDEX user_credentials_pkey ON public.user_credentials USING btree (credential_id)
+index user_entities.uq_user_entities_name CREATE UNIQUE INDEX uq_user_entities_name ON public.user_entities USING btree (name)
+index user_entities.user_entities_pkey CREATE UNIQUE INDEX user_entities_pkey ON public.user_entities USING btree (id)
+sequence notification_event_id_seq bigint start=1 min=1 max=9223372036854775807 increment=1 cycle=false cache=1 last=- owner=notification_event.id
+sequence security_event_id_seq bigint start=1 min=1 max=9223372036854775807 increment=1 cycle=false cache=1 last=- owner=security_event.id
+function gin_extract_query_trgm(text, internal, smallint, internal, internal, internal, internal) CREATE OR REPLACE FUNCTION public.gin_extract_query_trgm(text, internal, smallint, internal, internal, internal, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gin_extract_query_trgm$function$\n acl=-
+function gin_extract_value_trgm(text, internal) CREATE OR REPLACE FUNCTION public.gin_extract_value_trgm(text, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gin_extract_value_trgm$function$\n acl=-
+function gin_trgm_consistent(internal, smallint, text, integer, internal, internal, internal, internal) CREATE OR REPLACE FUNCTION public.gin_trgm_consistent(internal, smallint, text, integer, internal, internal, internal, internal)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gin_trgm_consistent$function$\n acl=-
+function gin_trgm_triconsistent(internal, smallint, text, integer, internal, internal, internal) CREATE OR REPLACE FUNCTION public.gin_trgm_triconsistent(internal, smallint, text, integer, internal, internal, internal)\n RETURNS "char"\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gin_trgm_triconsistent$function$\n acl=-
+function gtrgm_compress(internal) CREATE OR REPLACE FUNCTION public.gtrgm_compress(internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_compress$function$\n acl=-
+function gtrgm_consistent(internal, text, smallint, oid, internal) CREATE OR REPLACE FUNCTION public.gtrgm_consistent(internal, text, smallint, oid, internal)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_consistent$function$\n acl=-
+function gtrgm_decompress(internal) CREATE OR REPLACE FUNCTION public.gtrgm_decompress(internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_decompress$function$\n acl=-
+function gtrgm_distance(internal, text, smallint, oid, internal) CREATE OR REPLACE FUNCTION public.gtrgm_distance(internal, text, smallint, oid, internal)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_distance$function$\n acl=-
+function gtrgm_in(cstring) CREATE OR REPLACE FUNCTION public.gtrgm_in(cstring)\n RETURNS gtrgm\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_in$function$\n acl=-
+function gtrgm_options(internal) CREATE OR REPLACE FUNCTION public.gtrgm_options(internal)\n RETURNS void\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE\nAS '$libdir/pg_trgm', $function$gtrgm_options$function$\n acl=-
+function gtrgm_out(gtrgm) CREATE OR REPLACE FUNCTION public.gtrgm_out(gtrgm)\n RETURNS cstring\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_out$function$\n acl=-
+function gtrgm_penalty(internal, internal, internal) CREATE OR REPLACE FUNCTION public.gtrgm_penalty(internal, internal, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_penalty$function$\n acl=-
+function gtrgm_picksplit(internal, internal) CREATE OR REPLACE FUNCTION public.gtrgm_picksplit(internal, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_picksplit$function$\n acl=-
+function gtrgm_same(gtrgm, gtrgm, internal) CREATE OR REPLACE FUNCTION public.gtrgm_same(gtrgm, gtrgm, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_same$function$\n acl=-
+function gtrgm_union(internal, internal) CREATE OR REPLACE FUNCTION public.gtrgm_union(internal, internal)\n RETURNS gtrgm\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_union$function$\n acl=-
+function notification_watch_authored() CREATE OR REPLACE FUNCTION public.notification_watch_authored()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    INSERT INTO notification_subscription (person_id, project_id, target, number, level, origin, created_at,\n                                           updated_at)\n    SELECT NEW.person_id, p.project_id, 'proposal', p.number, 'all', 'authored', NEW.added_at, NEW.added_at\n    FROM proposal p WHERE p.id = NEW.proposal_id\n    ON CONFLICT DO NOTHING;\n    RETURN NEW;\nEND;\n$function$\n acl=-
+function open_proposal_discussion() CREATE OR REPLACE FUNCTION public.open_proposal_discussion()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE\n    taken integer;\nBEGIN\n    INSERT INTO discussion_numbering (project_id, next_number) VALUES (NEW.project_id, 2)\n        ON CONFLICT (project_id) DO UPDATE SET next_number = discussion_numbering.next_number + 1\n        RETURNING next_number - 1 INTO taken;\n    INSERT INTO discussion (id, project_id, number, kind, proposal_id, created_at, created_by, actor_kind)\n        VALUES (gen_random_uuid(), NEW.project_id, taken, 'proposal', NEW.id, NEW.created_at, NEW.created_by,\n                'person');\n    RETURN NEW;\nEND;\n$function$\n acl=-
+function post_version_at(answered uuid, moment timestamp with time zone) CREATE OR REPLACE FUNCTION public.post_version_at(answered uuid, moment timestamp with time zone)\n RETURNS integer\n LANGUAGE sql\n STABLE\nAS $function$\nSELECT coalesce(max(v.version), 1) FROM post_version v WHERE v.post_id = answered AND v.at <= moment;\n$function$\n acl=-
+function record_discussion_opener() CREATE OR REPLACE FUNCTION public.record_discussion_opener()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    UPDATE discussion SET actor_kind = NEW.actor_kind, agent = NEW.agent, agent_token = NEW.agent_token\n        WHERE proposal_id = NEW.proposal_id AND kind = 'proposal';\n    RETURN NEW;\nEND;\n$function$\n acl=-
+function refuse_history_change() CREATE OR REPLACE FUNCTION public.refuse_history_change()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    RAISE EXCEPTION 'rows of % are never changed or deleted', TG_TABLE_NAME\n        USING ERRCODE = 'restrict_violation';\nEND;\n$function$\n acl=-
+function refuse_lost_post_text() CREATE OR REPLACE FUNCTION public.refuse_lost_post_text()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    IF NEW.discussion_id IS DISTINCT FROM OLD.discussion_id OR NEW.seq IS DISTINCT FROM OLD.seq\n        OR NEW.author_id IS DISTINCT FROM OLD.author_id OR NEW.kind IS DISTINCT FROM OLD.kind\n        OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN\n        RAISE EXCEPTION 'the place, kind and author of a post never change'\n            USING ERRCODE = 'restrict_violation';\n    END IF;\n    IF NEW.version < OLD.version\n        OR (NEW.body IS DISTINCT FROM OLD.body AND NEW.version <> OLD.version + 1)\n        OR (NEW.body IS NOT DISTINCT FROM OLD.body AND NEW.version <> OLD.version) THEN\n        RAISE EXCEPTION 'the words of a post change only together with a new version'\n            USING ERRCODE = 'restrict_violation';\n    END IF;\n    IF NEW.body IS DISTINCT FROM OLD.body AND NOT EXISTS (\n        SELECT 1 FROM post_version WHERE post_id = NEW.id AND version = NEW.version AND body = NEW.body) THEN\n        RAISE EXCEPTION 'a new wording of a post is kept as a version first'\n            USING ERRCODE = 'restrict_violation';\n    END IF;\n    RETURN NEW;\nEND;\n$function$\n acl=-
+function refuse_number_reuse() CREATE OR REPLACE FUNCTION public.refuse_number_reuse()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    IF NEW.next_number < OLD.next_number THEN\n        RAISE EXCEPTION 'the proposal numbers of a project are never given again'\n            USING ERRCODE = 'restrict_violation';\n    END IF;\n    RETURN NEW;\nEND;\n$function$\n acl=-
+function refuse_unread() CREATE OR REPLACE FUNCTION public.refuse_unread()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    IF NEW.last_seq < OLD.last_seq THEN\n        RAISE EXCEPTION 'a read marker never moves back'\n            USING ERRCODE = 'restrict_violation';\n    END IF;\n    RETURN NEW;\nEND;\n$function$\n acl=-
+function set_limit(real) CREATE OR REPLACE FUNCTION public.set_limit(real)\n RETURNS real\n LANGUAGE c\n STRICT\nAS '$libdir/pg_trgm', $function$set_limit$function$\n acl=-
+function show_limit() CREATE OR REPLACE FUNCTION public.show_limit()\n RETURNS real\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$show_limit$function$\n acl=-
+function show_trgm(text) CREATE OR REPLACE FUNCTION public.show_trgm(text)\n RETURNS text[]\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$show_trgm$function$\n acl=-
+function similarity(text, text) CREATE OR REPLACE FUNCTION public.similarity(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$similarity$function$\n acl=-
+function similarity_dist(text, text) CREATE OR REPLACE FUNCTION public.similarity_dist(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$similarity_dist$function$\n acl=-
+function similarity_op(text, text) CREATE OR REPLACE FUNCTION public.similarity_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$similarity_op$function$\n acl=-
+function strict_word_similarity(text, text) CREATE OR REPLACE FUNCTION public.strict_word_similarity(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity$function$\n acl=-
+function strict_word_similarity_commutator_op(text, text) CREATE OR REPLACE FUNCTION public.strict_word_similarity_commutator_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity_commutator_op$function$\n acl=-
+function strict_word_similarity_dist_commutator_op(text, text) CREATE OR REPLACE FUNCTION public.strict_word_similarity_dist_commutator_op(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity_dist_commutator_op$function$\n acl=-
+function strict_word_similarity_dist_op(text, text) CREATE OR REPLACE FUNCTION public.strict_word_similarity_dist_op(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity_dist_op$function$\n acl=-
+function strict_word_similarity_op(text, text) CREATE OR REPLACE FUNCTION public.strict_word_similarity_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity_op$function$\n acl=-
+function word_similarity(text, text) CREATE OR REPLACE FUNCTION public.word_similarity(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity$function$\n acl=-
+function word_similarity_commutator_op(text, text) CREATE OR REPLACE FUNCTION public.word_similarity_commutator_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity_commutator_op$function$\n acl=-
+function word_similarity_dist_commutator_op(text, text) CREATE OR REPLACE FUNCTION public.word_similarity_dist_commutator_op(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity_dist_commutator_op$function$\n acl=-
+function word_similarity_dist_op(text, text) CREATE OR REPLACE FUNCTION public.word_similarity_dist_op(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity_dist_op$function$\n acl=-
+function word_similarity_op(text, text) CREATE OR REPLACE FUNCTION public.word_similarity_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity_op$function$\n acl=-
+trigger decision.decision_is_immutable CREATE TRIGGER decision_is_immutable BEFORE DELETE OR UPDATE ON decision FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger decision.decision_is_kept CREATE TRIGGER decision_is_kept BEFORE TRUNCATE ON decision FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger discussion.discussion_is_kept CREATE TRIGGER discussion_is_kept BEFORE DELETE ON discussion FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger discussion.discussion_is_kept_all CREATE TRIGGER discussion_is_kept_all BEFORE TRUNCATE ON discussion FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger discussion_read.discussion_read_only_grows CREATE TRIGGER discussion_read_only_grows BEFORE UPDATE ON discussion_read FOR EACH ROW EXECUTE FUNCTION refuse_unread() enabled=O
+trigger discussion_resolution.discussion_resolution_is_immutable CREATE TRIGGER discussion_resolution_is_immutable BEFORE DELETE OR UPDATE ON discussion_resolution FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger discussion_resolution.discussion_resolution_is_kept CREATE TRIGGER discussion_resolution_is_kept BEFORE TRUNCATE ON discussion_resolution FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post.post_is_kept CREATE TRIGGER post_is_kept BEFORE DELETE ON post FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post.post_is_kept_all CREATE TRIGGER post_is_kept_all BEFORE TRUNCATE ON post FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post.post_quote_is_immutable CREATE TRIGGER post_quote_is_immutable BEFORE UPDATE OF quoted_seq, quoted_version, quoted_excerpt ON post FOR EACH ROW WHEN (old.quoted_seq IS DISTINCT FROM new.quoted_seq OR old.quoted_version IS DISTINCT FROM new.quoted_version OR old.quoted_excerpt IS DISTINCT FROM new.quoted_excerpt) EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post.post_reply_is_immutable CREATE TRIGGER post_reply_is_immutable BEFORE UPDATE OF reply_to, reply_version ON post FOR EACH ROW WHEN (old.reply_to IS DISTINCT FROM new.reply_to OR old.reply_version IS DISTINCT FROM new.reply_version) EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post.post_text_is_kept CREATE TRIGGER post_text_is_kept BEFORE UPDATE ON post FOR EACH ROW EXECUTE FUNCTION refuse_lost_post_text() enabled=O
+trigger post_addressed.post_addressed_is_immutable CREATE TRIGGER post_addressed_is_immutable BEFORE DELETE OR UPDATE ON post_addressed FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post_addressed.post_addressed_is_kept CREATE TRIGGER post_addressed_is_kept BEFORE TRUNCATE ON post_addressed FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post_moderation.post_moderation_is_immutable CREATE TRIGGER post_moderation_is_immutable BEFORE DELETE OR UPDATE ON post_moderation FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post_moderation.post_moderation_is_kept CREATE TRIGGER post_moderation_is_kept BEFORE TRUNCATE ON post_moderation FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post_version.post_version_is_immutable CREATE TRIGGER post_version_is_immutable BEFORE DELETE OR UPDATE ON post_version FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger post_version.post_version_is_kept CREATE TRIGGER post_version_is_kept BEFORE TRUNCATE ON post_version FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger project.project_numbers_only_grow CREATE TRIGGER project_numbers_only_grow BEFORE UPDATE OF next_number ON project FOR EACH ROW EXECUTE FUNCTION refuse_number_reuse() enabled=O
+trigger project_decider_change.project_decider_change_is_immutable CREATE TRIGGER project_decider_change_is_immutable BEFORE DELETE OR UPDATE ON project_decider_change FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger project_decider_change.project_decider_change_is_kept CREATE TRIGGER project_decider_change_is_kept BEFORE TRUNCATE ON project_decider_change FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger proposal.proposal_is_kept CREATE TRIGGER proposal_is_kept BEFORE DELETE ON proposal FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger proposal.proposal_is_kept_all CREATE TRIGGER proposal_is_kept_all BEFORE TRUNCATE ON proposal FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger proposal.proposal_number_is_fixed CREATE TRIGGER proposal_number_is_fixed BEFORE UPDATE OF number, project_id ON proposal FOR EACH ROW WHEN (old.number IS DISTINCT FROM new.number OR old.project_id IS DISTINCT FROM new.project_id) EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger proposal.proposal_opens_discussion CREATE TRIGGER proposal_opens_discussion AFTER INSERT ON proposal FOR EACH ROW EXECUTE FUNCTION open_proposal_discussion() enabled=O
+trigger proposal_author.notification_watch_authored CREATE TRIGGER notification_watch_authored AFTER INSERT ON proposal_author FOR EACH ROW EXECUTE FUNCTION notification_watch_authored() enabled=O
+trigger review_extension.review_extension_is_immutable CREATE TRIGGER review_extension_is_immutable BEFORE DELETE OR UPDATE ON review_extension FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger review_extension.review_extension_is_kept CREATE TRIGGER review_extension_is_kept BEFORE TRUNCATE ON review_extension FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger revision.revision_is_immutable CREATE TRIGGER revision_is_immutable BEFORE DELETE OR UPDATE ON revision FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger revision.revision_is_kept CREATE TRIGGER revision_is_kept BEFORE TRUNCATE ON revision FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger template_version.template_version_is_immutable CREATE TRIGGER template_version_is_immutable BEFORE DELETE OR UPDATE ON template_version FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger template_version.template_version_is_kept CREATE TRIGGER template_version_is_kept BEFORE TRUNCATE ON template_version FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger trail_entry.creation_names_discussion_opener CREATE TRIGGER creation_names_discussion_opener AFTER INSERT ON trail_entry FOR EACH ROW WHEN (new.seq = 1) EXECUTE FUNCTION record_discussion_opener() enabled=O
+trigger trail_entry.trail_entry_is_immutable CREATE TRIGGER trail_entry_is_immutable BEFORE DELETE OR UPDATE ON trail_entry FOR EACH ROW EXECUTE FUNCTION refuse_history_change() enabled=O
+trigger trail_entry.trail_entry_is_kept CREATE TRIGGER trail_entry_is_kept BEFORE TRUNCATE ON trail_entry FOR EACH STATEMENT EXECUTE FUNCTION refuse_history_change() enabled=O
+extension pg_trgm 1.6
+extension plpgsql 1.0
+row instance_setting {"name": "lock.administrators", "updated_at": "<time>", "updated_by": null, "setting_value": "-"}
+row instance_setting {"name": "lock.setup", "updated_at": "<time>", "updated_by": null, "setting_value": "-"}
+row instance_setting {"name": "registration.mode", "updated_at": "<time>", "updated_by": null, "setting_value": "CLOSED"}

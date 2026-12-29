@@ -1,0 +1,72 @@
+/*
+ * Copyright (c) 2026 Splatgames.de Software and Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Prism glass: the panes of the application, translucent and blurred over the animated background, with a crisp
+ * one-pixel edge, a highlight along the top edge where the light falls and one soft drop shadow. The strong glass is
+ * for panes where text is read.
+ *
+ * Where the browser draws in software (`software-rendering` on the root), the background paints the panes' blur and
+ * saturation into its own frames under them and marks itself `data-frost="painted"`; the panes then keep their
+ * translucent fill and only skip the backdrop filter the compositor would compute again on every frame. Without the
+ * painted frost (no WebGL 2) they take the opaque color their glass has on the backdrop. People who ask for reduced
+ * transparency or more contrast get opaque panes with a firm edge.
+ */
+
+@layer components {
+  .glass-pane,
+  .glass-pane-strong {
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+      0 0 0 1px var(--glass-rim),
+      inset 0 1px 0 var(--glass-shine),
+      0 18px 40px -24px rgb(0 0 0 / 0.45);
+  }
+  .glass-pane {
+    background: var(--glass-fill);
+    backdrop-filter: blur(22px) saturate(1.6);
+  }
+  .glass-pane-strong {
+    background: var(--glass-fill-strong);
+    backdrop-filter: blur(22px) saturate(1.6);
+  }
+  .software-rendering .glass-pane {
+    background: var(--glass-flat);
+    backdrop-filter: none;
+  }
+  .software-rendering .glass-pane-strong {
+    background: var(--glass-solid);
+    backdrop-filter: none;
+  }
+  .software-rendering :has(> [data-frost="painted"]) .glass-pane {
+    background: var(--glass-fill);
+  }
+  .software-rendering :has(> [data-frost="painted"]) .glass-pane-strong {
+    background: var(--glass-fill-strong);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .glass-pane,
+    .glass-pane-strong,
+    .software-rendering .glass-pane,
+    .software-rendering .glass-pane-strong,
+    .software-rendering :has(> [data-frost="painted"]) .glass-pane,
+    .software-rendering :has(> [data-frost="painted"]) .glass-pane-strong {
+      background: var(--card);
+      backdrop-filter: none;
+      border-color: var(--field-edge);
+    }
+  }
+}

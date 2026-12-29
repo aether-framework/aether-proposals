@@ -1,0 +1,17 @@
+# Runs an image built from this checkout instead of the published one. Add it to compose.yaml:
+#
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build --wait
+#
+# Docker builds the jar itself (see the Dockerfile); no Java, Maven or Node.js is needed on the machine.
+services:
+
+  app:
+    # The version names the image of one build, so the images of earlier builds stay and are the way back.
+    image: aether-proposals:${PROPOSALS_VERSION:-local}
+    build:
+      context: .
+      args:
+        VERSION: ${PROPOSALS_VERSION:-local}
+        REVISION: ${PROPOSALS_VERSION:-local}
+    # The image exists on this machine only; without this, Compose would ask a registry for it.
+    pull_policy: never

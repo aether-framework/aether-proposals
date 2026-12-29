@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2026 Splatgames.de Software and Contributors
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>de.splatgames.aether.proposals</groupId>
+    <artifactId>proposals-parent</artifactId>
+    <version>0.1.0</version>
+    <packaging>pom</packaging>
+    <name>Aether Proposals</name>
+    <description>
+        A self-hosted workshop for the proposal process of software projects: proposals, their discussions and
+        decisions, in one place instead of a repository and a mailing list.
+    </description>
+    <inceptionYear>2026</inceptionYear>
+    <organization>
+        <name>Splatgames.de Software</name>
+        <url>https://software.splatgames.de</url>
+    </organization>
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>Erik Pförtner</name>
+            <organization>Splatgames.de Software</organization>
+            <organizationUrl>https://software.splatgames.de</organizationUrl>
+        </developer>
+    </developers>
+
+    <modules>
+        <module>proposals-web</module>
+        <module>proposals-server</module>
+    </modules>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- Reproducible builds: every archive entry gets this timestamp. -->
+        <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
+        <!-- An installed snapshot of one worktree would shadow every other checkout's; the reactor builds both. -->
+        <maven.install.skip>true</maven.install.skip>
+        <!-- Defined so that other settings can follow it. -->
+        <skipTests>false</skipTests>
+
+        <!-- Set by every jar module to its root package; it only ends up in the jar manifest. -->
+        <proposals.automatic.module.name/>
+
+        <!-- -Dproposals.web.skip builds the server alone: no npm, and a jar without the browser application. -->
+        <proposals.web.skip>false</proposals.web.skip>
+
+        <!--
+            JVM arguments of a test JVM. A test JVM that runs out of heap ends at once and fails the build there:
+            otherwise it collects for minutes and then fails in whichever test happens to run.
+        -->
+        <argLine>-Xmx1g -XX:+ExitOnOutOfMemoryError</argLine>
+
+        <spring-boot.version>4.2.1</spring-boot.version>
+        <springdoc.version>3.3.0</springdoc.version>
+        <jetbrains-annotations.version>26.1.0</jetbrains-annotations.version>
+        <error-prone.version>2.50.0</error-prone.version>
+        <aether-style-guard.version>0.1.1</aether-style-guard.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
+        <!-- Migrates stored documents and templates between versions of their format. -->
+        <aether-datafixers.version>1.0.0-rc.1</aether-datafixers.version>
+        <!-- Renders the Markdown of proposals on the server, with tables, strikethrough and notes. -->
+        <commonmark.version>0.33.0</commonmark.version>
+        <!-- Computes the differences between two versions of a proposal. -->
+        <java-diff-utils.version>4.18</java-diff-utils.version>
+        <!-- Serves the Model Context Protocol endpoint through which agents act for their person. -->
+        <mcp-sdk.version>2.2.1</mcp-sdk.version>
+        <!-- Highlights and checks XINI code examples in proposals with XINI's own lexer and parser. -->
+        <xini.version>0.1.1</xini.version>
+        <jazzer.version>0.30.0</jazzer.version>
+
+        <plugin.clean.version>3.5.0</plugin.clean.version>
+        <plugin.resources.version>3.5.0</plugin.resources.version>
+        <plugin.compiler.version>3.16.0</plugin.compiler.version>
+        <plugin.surefire.version>3.7.0</plugin.surefire.version>
+        <plugin.jar.version>3.5.1</plugin.jar.version>
+        <plugin.install.version>3.2.0</plugin.install.version>
+        <plugin.deploy.version>3.2.0</plugin.deploy.version>
+        <plugin.site.version>3.22.0</plugin.site.version>
+        <plugin.enforcer.version>3.7.0</plugin.enforcer.version>
+        <plugin.checkstyle.version>3.6.0</plugin.checkstyle.version>
+        <plugin.javadoc.version>3.12.0</plugin.javadoc.version>
+        <plugin.exec.version>3.8.0</plugin.exec.version>
+        <plugin.dependency.version>3.11.0</plugin.dependency.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Boot manages JUnit, AssertJ, Jackson, SLF4J, Flyway and the PostgreSQL driver. -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>de.splatgames.aether.proposals</groupId>
+                <artifactId>proposals-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jetbrains</groupId>
+                <artifactId>annotations</artifactId>
+                <version>${jetbrains-annotations.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.splatgames.aether.datafixers</groupId>
+                <artifactId>aether-datafixers-bom</artifactId>
+                <version>${aether-datafixers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.commonmark</groupId>
+                <artifactId>commonmark</artifactId>
+                <version>${commonmark.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.commonmark</groupId>
+                <artifactId>commonmark-ext-gfm-tables</artifactId>
+                <version>${commonmark.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.commonmark</groupId>
+                <artifactId>commonmark-ext-gfm-strikethrough</artifactId>
+                <version>${commonmark.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.commonmark</groupId>
+                <artifactId>commonmark-ext-gfm-alerts</artifactId>
+                <version>${commonmark.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.java-diff-utils</groupId>
+                <artifactId>java-diff-utils</artifactId>
+                <version>${java-diff-utils.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.modelcontextprotocol.sdk</groupId>
+                <artifactId>mcp-core</artifactId>
+                <version>${mcp-sdk.version}</version>
+                <exclusions>
+                    <!-- A test reporter the release names as a runtime dependency; nothing here uses it. -->
+                    <exclusion>
+                        <groupId>me.fabriciorby</groupId>
+                        <artifactId>maven-surefire-junit5-tree-reporter</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>io.modelcontextprotocol.sdk</groupId>
+                <artifactId>mcp-json-jackson3</artifactId>
+                <version>${mcp-sdk.version}</version>
+                <exclusions>
+                    <!-- A test reporter the release names as a runtime dependency; nothing here uses it. -->
+                    <exclusion>
+                        <groupId>me.fabriciorby</groupId>
+                        <artifactId>maven-surefire-junit5-tree-reporter</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>de.splatgames.aether.xini</groupId>
+                <artifactId>xini-syntax</artifactId>
+                <version>${xini.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.code-intelligence</groupId>
+                <artifactId>jazzer-junit</artifactId>
+                <version>${jazzer.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-clean-plugin</artifactId>
+                    <version>${plugin.clean.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>${plugin.resources.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${plugin.compiler.version}</version>
+                    <configuration>
+                        <release>${maven.compiler.release}</release>
+                        <showWarnings>true</showWarnings>
+                        <!-- Error Prone runs inside the Maven JVM; the exports it needs are in .mvn/jvm.config. -->
+                        <fork>false</fork>
+                        <compilerArgs>
+                            <arg>-parameters</arg>
+                            <!--
+                                classfile is off: Aether Datafixers carries SpotBugs annotations whose classes are not
+                                on the class path, and javac would warn about them in every module that uses it.
+                            -->
+                            <arg>-Xlint:all,-classfile</arg>
+                            <arg>-XDcompilePolicy=simple</arg>
+                            <arg>--should-stop=ifError=FLOW</arg>
+                            <arg>-Xplugin:ErrorProne</arg>
+                            <!-- Every warning, including a missing JavaDoc reported by Aether Style Guard, fails. -->
+                            <arg>-Werror</arg>
+                        </compilerArgs>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>com.google.errorprone</groupId>
+                                <artifactId>error_prone_core</artifactId>
+                                <version>${error-prone.version}</version>
+                            </path>
+                            <path>
+                                <groupId>de.splatgames.aether.styleguard.labs</groupId>
+                                <artifactId>aether-style-guard</artifactId>
+                                <version>${aether-style-guard.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                    <executions>
+                        <!--
+                            Production sources only: Aether Style Guard checks public and protected members, doclint
+                            with access level private checks every member of every visibility, so with -Werror a
+                            missing comment or tag anywhere fails the build. Test methods carry no JavaDoc by
+                            convention, so test sources are not checked this way.
+                        -->
+                        <execution>
+                            <id>default-compile</id>
+                            <configuration>
+                                <compilerArgs combine.children="append">
+                                    <arg>-Xdoclint:all/private</arg>
+                                </compilerArgs>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${plugin.surefire.version}</version>
+                    <configuration>
+                        <useModulePath>false</useModulePath>
+                        <failIfNoTests>false</failIfNoTests>
+                        <trimStackTrace>false</trimStackTrace>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${plugin.jar.version}</version>
+                    <configuration>
+                        <archive>
+                            <!-- Implementation-Version is the version the server reports, to agents among others. -->
+                            <manifest>
+                                <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                            </manifest>
+                            <manifestEntries>
+                                <Automatic-Module-Name>${proposals.automatic.module.name}</Automatic-Module-Name>
+                            </manifestEntries>
+                        </archive>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-install-plugin</artifactId>
+                    <version>${plugin.install.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>${plugin.deploy.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-site-plugin</artifactId>
+                    <version>${plugin.site.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <version>${plugin.javadoc.version}</version>
+                    <configuration>
+                        <encoding>UTF-8</encoding>
+                        <failOnError>true</failOnError>
+                        <!-- Links, HTML and tags of the generated pages; missing comments are checked by javac. -->
+                        <failOnWarnings>true</failOnWarnings>
+                        <doclint>all</doclint>
+                        <quiet>true</quiet>
+                        <show>private</show>
+                        <!-- The class path, as everywhere: the executable jar is no module javadoc could read. -->
+                        <legacyMode>true</legacyMode>
+                        <!-- The other module has no JavaDoc to link to. -->
+                        <detectOfflineLinks>false</detectOfflineLinks>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <version>${plugin.enforcer.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-checkstyle-plugin</artifactId>
+                    <version>${plugin.checkstyle.version}</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>com.puppycrawl.tools</groupId>
+                            <artifactId>checkstyle</artifactId>
+                            <version>${checkstyle.version}</version>
+                        </dependency>
+                    </dependencies>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>${plugin.exec.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${plugin.dependency.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-build-rules</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[25,)</version>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>[3.9.9,)</version>
+                                </requireMavenVersion>
+                                <bannedDependencies>
+                                    <message>
+                                        This dependency is banned here: no Lombok, no EasyMock, no log4j-core, no H2.
+                                    </message>
+                                    <searchTransitive>true</searchTransitive>
+                                    <excludes>
+                                        <exclude>org.projectlombok</exclude>
+                                        <exclude>org.easymock</exclude>
+                                        <exclude>org.apache.logging.log4j:log4j-core</exclude>
+                                        <exclude>com.h2database</exclude>
+                                    </excludes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <executions>
+                    <!-- Resolves every {@link} in verify; no jar is attached. -->
+                    <execution>
+                        <id>javadoc-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>javadoc-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <configuration>
+                    <configLocation>${maven.multiModuleProjectDirectory}/build-config/checkstyle.xml</configLocation>
+                    <propertyExpansion>
+                        header.file=${maven.multiModuleProjectDirectory}/build-config/license-header.txt
+                    </propertyExpansion>
+                    <consoleOutput>true</consoleOutput>
+                    <failOnViolation>true</failOnViolation>
+                    <violationSeverity>warning</violationSeverity>
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                    <linkXRef>false</linkXRef>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>checkstyle</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

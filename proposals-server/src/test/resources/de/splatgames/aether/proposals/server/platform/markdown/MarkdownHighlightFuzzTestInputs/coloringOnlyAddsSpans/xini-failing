@@ -1,0 +1,6 @@
+```xini
+#xini 1.1
+#feature preview x for 0.4
+[a]
+k = "<b>"
+```

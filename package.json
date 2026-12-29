@@ -1,0 +1,20 @@
+{
+  "name": "aether-proposals-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The npm workspace of Aether Proposals: the browser application and the repository's scripts.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "proposals-web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @aether-proposals/web",
+    "build": "npm run build --workspace @aether-proposals/web",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "verify": "npm run test:scripts && npm run verify --workspace @aether-proposals/web"
+  }
+}

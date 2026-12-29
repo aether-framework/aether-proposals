@@ -1,0 +1,7 @@
+#xini 1
+; c
+[server.http]
+port = 8080
+host = "h"
+on = true
+t = 30s

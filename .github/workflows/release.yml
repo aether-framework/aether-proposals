@@ -1,0 +1,360 @@
+# ---------------------------------------------------------------------------------------------
+# Release.
+#
+# Triggered by a tag: `v0.1.0` releases 0.1.0. Nothing else in this repository can release, and
+# nothing is published that has not passed `mvn clean verify` at the release version.
+#
+# What goes where:
+#   * The GitHub Release receives what people run: the server jar with the browser application,
+#     each file with its signature, SHA256SUMS, CycloneDX bills of materials of the Java and the
+#     browser side, and a build provenance attestation. Its notes are the release's section of
+#     CHANGELOG.md.
+#   * The GitHub container registry receives the Docker image with that same jar, from a run of its
+#     own (docker.yml) that this workflow starts once the GitHub Release exists.
+#
+# Aether Proposals is an application, not a library: nothing goes to Maven Central.
+#
+# The version is committed, not derived: the release branch sets it in every pom and package.json,
+# and this workflow refuses a tag that disagrees with them or that has no section in CHANGELOG.md.
+#
+# A manual run with `dry_run` builds and checks everything and publishes nothing.
+#
+# Required secrets:
+#   GPG_PRIVATE_KEY           the release signing key, armored (its public half is in KEYS)
+#   GPG_PASSPHRASE            that key's passphrase
+# ---------------------------------------------------------------------------------------------
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build and check everything, publish nothing'
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # A runner of a private repository has two cores and 8 GB of memory; see build.yml.
+  MAVEN_ARGS: -B -ntp -e -Dproposals.test.forks=2
+  # Writes the bill of materials of the Java side. It reads the build and is no part of it, so it is called by its
+  # coordinates here and nobody's `mvn verify` runs it.
+  CYCLONEDX_PLUGIN: org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom
+
+jobs:
+
+  # -------------------------------------------------------------------------------------------
+  # Everything that can say no, before anything is published.
+  # -------------------------------------------------------------------------------------------
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    # As long as the build in build.yml: only a build that hangs reaches it.
+    timeout-minutes: 240
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      prerelease: ${{ steps.resolve.outputs.prerelease }}
+      publish: ${{ steps.resolve.outputs.publish }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The inputs arrive through the environment rather than being spliced into the script: an
+      # expression pasted straight into a shell line runs before any validation can look at it.
+      - name: Resolve the version
+        id: resolve
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          POM_VERSION="$(sed -n '/<artifactId>proposals-parent<\/artifactId>/{n;s/.*<version>\(.*\)<\/version>.*/\1/p;q}' pom.xml)"
+
+          if [ "$EVENT" = 'workflow_dispatch' ]; then
+            VERSION="$POM_VERSION"
+            if [ "$INPUT_DRY_RUN" = 'false' ]; then PUBLISH=true; else PUBLISH=false; fi
+          else
+            VERSION="${REF_NAME#v}"
+            PUBLISH=true
+          fi
+
+          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$VERSION' is not a release version"
+            exit 1
+          fi
+          case "$VERSION" in
+            *-SNAPSHOT) echo "::error::A -SNAPSHOT version is not released"; exit 1 ;;
+          esac
+          if [ "$POM_VERSION" != "$VERSION" ]; then
+            echo "::error file=pom.xml::pom.xml says '$POM_VERSION', the tag says '$VERSION'"
+            exit 1
+          fi
+          if [ "$EVENT" = 'workflow_dispatch' ] && [ "$PUBLISH" = 'true' ] && [ "$REF_TYPE" != 'tag' ]; then
+            echo "::error::A publishing run starts from a tag; run it from v$VERSION or push the tag"
+            exit 1
+          fi
+
+          # A pre-release is anything carrying a qualifier: 0.2.0-rc.1 is one, 0.2.0 is not.
+          case "$VERSION" in
+            *-*) PRERELEASE=true ;;
+            *)   PRERELEASE=false ;;
+          esac
+
+          echo "version=$VERSION"       >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH"       >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION (prerelease=$PRERELEASE, publish=$PUBLISH)"
+
+      # Every pom and package.json carries the same version; a part left behind would be shipped
+      # under a number nobody released.
+      - name: Check that every pom and package.json agrees on the version
+        env:
+          VERSION: ${{ steps.resolve.outputs.version }}
+        run: |
+          STRAY="$(grep -rl --include=pom.xml -e '-SNAPSHOT</version>' . | grep -v node_modules || true)"
+          if [ -n "$STRAY" ]; then
+            echo "::error::these poms still carry a -SNAPSHOT version:"
+            echo "$STRAY"
+            exit 1
+          fi
+          for file in package.json proposals-web/package.json; do
+            FOUND="$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$file")"
+            if [ "$FOUND" != "$VERSION" ]; then
+              echo "::error file=$file::$file says '$FOUND', the release is '$VERSION'"
+              exit 1
+            fi
+          done
+
+      - name: Check that CHANGELOG.md has a dated section for the version
+        env:
+          VERSION: ${{ steps.resolve.outputs.version }}
+        run: |
+          if ! grep -qE "^## \[?${VERSION//./\\.}\]? - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no section '## [$VERSION] - <date>'"
+            exit 1
+          fi
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          cache: npm
+
+      # The same gate a pull request runs, against the version being released.
+      - name: Build and verify
+        shell: bash
+        run: mvn ${{ env.MAVEN_ARGS }} clean verify 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      # The log of a run is shown to signed-in users only; this note is public.
+      - name: Name the errors
+        if: failure()
+        shell: bash
+        run: |
+          ERRORS="$(grep -aE '^\[ERROR\]|<<< (FAILURE|ERROR)|(^|[ |])FAIL |: FAILED|^not ok|✖' "$RUNNER_TEMP/build.log" | grep -v 'Error fetching link' | head -n 40 | cut -c 1-400 || true)"
+          ERRORS="${ERRORS//'%'/%25}"
+          ERRORS="${ERRORS//$'\r'/}"
+          echo "::error title=Build errors::${ERRORS//$'\n'/%0A}"
+
+  # -------------------------------------------------------------------------------------------
+  # What people run: the server jar with the browser application, signed, summed, attested, plus
+  # the bills of materials.
+  # -------------------------------------------------------------------------------------------
+  assets:
+    name: Release assets
+    needs: verify
+    runs-on: ubuntu-latest
+    # Only a build that hangs reaches this.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 25 with the signing key
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          cache: npm
+
+      # Tests are not run again: `verify` ran them against these exact sources. The same run writes
+      # the bill of materials of the Java side: every library of the reactor, without test scope.
+      - name: Build
+        run: >
+          mvn ${{ env.MAVEN_ARGS }} clean package -DskipTests "$CYCLONEDX_PLUGIN"
+          -DoutputFormat=all -DoutputName=bom -DincludeTestScope=false
+
+      # The browser side: every npm package of the lock file the browser application is built with,
+      # the build tools included. npm cannot be trusted to leave out the tools here: with workspaces,
+      # `--omit dev` drops packages the application ships (React among them) or keeps the tools.
+      - name: Write the bill of materials of the browser application
+        run: npm sbom --package-lock-only --sbom-format cyclonedx --workspace @aether-proposals/web > target/web-bom.json
+
+      - name: Collect the assets
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          mkdir dist
+          cp "proposals-server/target/proposals-server-$VERSION.jar" dist/
+          cp target/bom.json "dist/aether-proposals-$VERSION-sbom.json"
+          cp target/bom.xml "dist/aether-proposals-$VERSION-sbom.xml"
+          cp target/web-bom.json "dist/aether-proposals-$VERSION-web-sbom.json"
+          (cd dist && sha256sum -- * > SHA256SUMS)
+          ls -l dist
+
+      - name: Sign the assets
+        if: needs.verify.outputs.publish == 'true'
+        env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          cd dist
+          for f in *; do
+            printf '%s' "$MAVEN_GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+              --passphrase-fd 0 --armor --detach-sign "$f"
+          done
+
+      - name: Attest build provenance
+        if: needs.verify.outputs.publish == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.jar
+            dist/*-sbom.*
+            dist/SHA256SUMS
+
+      - name: Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  # -------------------------------------------------------------------------------------------
+  # The GitHub Release.
+  #
+  # Its body is the release's own section of CHANGELOG.md, read out of the file rather than
+  # written twice: a release note that disagrees with the changelog is one nobody trusts.
+  # -------------------------------------------------------------------------------------------
+  github-release:
+    name: GitHub Release
+    needs: [ verify, assets ]
+    if: needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: dist
+
+      # Everything after this version's heading, up to the next heading or the link references.
+      - name: Extract the release notes
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '
+            /^## / {
+              h = $2; gsub(/[\[\]]/, "", h)
+              if (found) exit
+              if (h == v) { found = 1; next }
+            }
+            found && /^\[[^]]*\]: http/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+
+          if [ ! -s notes.md ]; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no section for $VERSION"
+            exit 1
+          fi
+
+          {
+            cat notes.md
+            echo
+            echo "---"
+            echo
+            echo "**Run it:** with Docker, \`ghcr.io/aether-framework/aether-proposals:$VERSION\` and [compose.yaml](https://github.com/aether-framework/aether-proposals/blob/v$VERSION/compose.yaml); without, \`java -jar proposals-server-$VERSION.jar\` (Java 25, PostgreSQL). See the [README](https://github.com/aether-framework/aether-proposals/blob/v$VERSION/README.md#-running)."
+            echo
+            echo "**Check the download:** \`sha256sum --check --ignore-missing SHA256SUMS\`, and \`gh attestation verify <file> --repo aether-framework/aether-proposals\` for its build provenance. Every file is signed with the key in [KEYS](https://github.com/aether-framework/aether-proposals/blob/main/KEYS)."
+            echo
+            echo "**Full changelog:** https://github.com/aether-framework/aether-proposals/blob/main/CHANGELOG.md"
+          } > body.md
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          FLAGS=()
+          if [ "$PRERELEASE" = 'true' ]; then FLAGS+=(--prerelease); fi
+          gh release create "v$VERSION" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Aether Proposals $VERSION" \
+            --notes-file body.md \
+            --verify-tag \
+            "${FLAGS[@]}"
+
+  # -------------------------------------------------------------------------------------------
+  # Start the publication of the Docker image.
+  #
+  # It is started, not called: a release made with GITHUB_TOKEN triggers no workflow, while a
+  # dispatch does, and a called workflow would be part of this file, so that a mistake in it could
+  # stop the release before it begins. Everything else is published by the time this job runs.
+  # -------------------------------------------------------------------------------------------
+  docker-image:
+    name: Start the Docker image
+    needs: [ verify, github-release ]
+    if: needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+
+    steps:
+      - name: Start the Docker workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: gh workflow run docker.yml --repo "$GITHUB_REPOSITORY" --ref "v$VERSION" -f version="$VERSION"

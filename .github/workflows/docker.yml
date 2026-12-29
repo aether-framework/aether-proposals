@@ -1,0 +1,280 @@
+# ---------------------------------------------------------------------------------------------
+# The Docker image, ghcr.io/aether-framework/aether-proposals.
+#
+# A pull request and a push to develop build the image from the jar of the commit and try
+# compose.yaml with it on both processor architectures (scripts/docker-smoke.sh), and build the
+# image from the sources the way compose.build.yaml does. Nothing is published.
+#
+# A run with a version publishes the image of that release. It takes the jar from the GitHub
+# Release, never from a build of its own, checks it against the release's SHA256SUMS and its build
+# provenance, tries it the same way and only then pushes. The release workflow starts this run as
+# its last step; it is a separate run, so nothing in this file can fail or hold up a release. If it
+# fails, start it again by hand with the version.
+#
+# No secret is needed: the run's own GITHUB_TOKEN may push to the repository's package.
+# ---------------------------------------------------------------------------------------------
+name: Docker
+
+on:
+  push:
+    branches: [ develop ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The released version to publish the image of, such as 0.1.0'
+        required: true
+        type: string
+
+# A newer commit replaces a check that still runs; a publication is never interrupted.
+concurrency:
+  group: docker-${{ inputs.version || github.ref }}
+  cancel-in-progress: ${{ !inputs.version }}
+
+permissions:
+  contents: read
+
+env:
+  MAVEN_ARGS: -B -ntp -e
+  IMAGE: ghcr.io/aether-framework/aether-proposals
+
+jobs:
+
+  # -------------------------------------------------------------------------------------------
+  # The jar that goes into the image: the release's, or for a check the one of this commit.
+  # -------------------------------------------------------------------------------------------
+  jar:
+    name: Jar
+    runs-on: ubuntu-latest
+    # Only a build that hangs reaches this.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      attestations: read
+
+    steps:
+      # The version arrives through the environment and is checked before anything uses it.
+      - name: Check the version
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$VERSION' is not a release version, such as 0.1.0"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.version && format('refs/tags/v{0}', inputs.version) || '' }}
+          persist-credentials: false
+
+      # The minor version compose.yaml runs by default has to move with the project's version.
+      - name: Check the version in compose.yaml
+        run: |
+          POM_VERSION="$(sed -n '/<artifactId>proposals-parent<\/artifactId>/{n;s/.*<version>\(.*\)<\/version>.*/\1/p;q}' pom.xml)"
+          MINOR="$(printf '%s' "$POM_VERSION" | cut -d. -f1,2)"
+          if ! grep -qF "aether-proposals:\${PROPOSALS_VERSION:-$MINOR}" compose.yaml; then
+            echo "::error file=compose.yaml::compose.yaml does not run $MINOR by default, the version of pom.xml"
+            exit 1
+          fi
+
+      - name: Set up JDK 25
+        if: ${{ !inputs.version }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Set up Node.js 22
+        if: ${{ !inputs.version }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          cache: npm
+
+      # The build workflow runs the tests of the same commit.
+      - name: Build the jar
+        if: ${{ !inputs.version }}
+        run: |
+          mvn ${{ env.MAVEN_ARGS }} clean package -DskipTests
+          mkdir dist
+          cp proposals-server/target/proposals-server-*.jar dist/
+
+      - name: Download the released jar
+        if: inputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern '*.jar' --pattern SHA256SUMS
+          cd dist
+          # Every jar the release lists has to be here, and every jar that is here has to be listed.
+          awk '$2 ~ /\.jar$/ { print $2 }' SHA256SUMS | sort > ../listed.txt
+          printf '%s\n' *.jar | sort > ../found.txt
+          diff -u ../listed.txt ../found.txt
+          grep '\.jar$' SHA256SUMS | sha256sum --check --strict
+          for jar in *.jar; do
+            gh attestation verify "$jar" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+          done
+          rm SHA256SUMS
+
+      - name: Upload the jar
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-jar
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  # -------------------------------------------------------------------------------------------
+  # The image and compose.yaml, for real, on both architectures.
+  # -------------------------------------------------------------------------------------------
+  smoke:
+    name: Smoke test (${{ matrix.os }})
+    needs: jar
+    runs-on: ${{ matrix.os }}
+    # Only a run that hangs reaches this.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, ubuntu-24.04-arm ]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.version && format('refs/tags/v{0}', inputs.version) || '' }}
+          persist-credentials: false
+
+      - name: Download the jar
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docker-jar
+          path: dist
+
+      - name: Build the image
+        run: docker build --build-arg JAR_SOURCE=dist --tag "$IMAGE:smoke" .
+
+      - name: Run it with compose.yaml
+        run: scripts/docker-smoke.sh smoke
+
+  # -------------------------------------------------------------------------------------------
+  # The image built from the sources, as compose.build.yaml builds it on a server, tried the same
+  # way. A release is never built like this, so this runs for checks only.
+  # -------------------------------------------------------------------------------------------
+  from-source:
+    name: Image from the sources
+    if: ${{ !inputs.version }}
+    runs-on: ubuntu-latest
+    # Only a run that hangs reaches this.
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The same command as on a server, with the variables the file needs to be valid.
+      - name: Build the image
+        env:
+          POSTGRES_PASSWORD: unused
+          PROPOSALS_SECRET_KEY: unused
+          PROPOSALS_VERSION: from-source
+        run: docker compose -f compose.yaml -f compose.build.yaml build
+
+      - name: Run it with compose.yaml
+        run: |
+          docker tag aether-proposals:from-source "$IMAGE:from-source"
+          scripts/docker-smoke.sh from-source
+
+  # -------------------------------------------------------------------------------------------
+  # Publish the image of a release.
+  # -------------------------------------------------------------------------------------------
+  publish:
+    name: Publish
+    if: inputs.version
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ format('refs/tags/v{0}', inputs.version) }}
+          persist-credentials: false
+
+      - name: Download the jar
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docker-jar
+          path: dist
+
+      # x.y.z always; x.y and latest only for the newest release of their line, so publishing an older version
+      # again never moves them back. A pre-release gets its own tag and no other.
+      - name: Choose the tags
+        id: tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          TAGS=("$IMAGE:$VERSION")
+          if [[ "$VERSION" != *-* ]]; then
+            MINOR="${VERSION%.*}"
+            gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --exclude-drafts --exclude-pre-releases \
+              --json tagName --jq '.[].tagName' \
+              | sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' | sort -V > releases.txt
+            if [ "$(awk -v p="$MINOR." 'index($0, p) == 1' releases.txt | tail -n 1)" = "$VERSION" ]; then
+              TAGS+=("$IMAGE:$MINOR")
+            fi
+            if [ "$(tail -n 1 releases.txt)" = "$VERSION" ]; then TAGS+=("$IMAGE:latest"); fi
+          fi
+          {
+            echo "revision=$(git rev-parse HEAD)"
+            echo 'tags<<END'
+            printf '%s\n' "${TAGS[@]}"
+            echo 'END'
+          } >> "$GITHUB_OUTPUT"
+          printf '%s\n' "${TAGS[@]}"
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Sign in to the GitHub container registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # The jar stage runs on the building machine and the last stage only copies files, so no emulation is set up
+      # for arm64.
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: mode=max
+          tags: ${{ steps.tags.outputs.tags }}
+          build-args: |
+            JAR_SOURCE=dist
+            VERSION=${{ inputs.version }}
+            REVISION=${{ steps.tags.outputs.revision }}
+
+      # The same kind of attestation the release's jar carries: gh attestation verify oci://<image>.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

@@ -1,0 +1,143 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, develop, 'release/**', 'hotfix/**' ]
+  pull_request:
+  # The long run below, once a week on develop.
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+# A second push to the same branch cancels the first: CI feedback on stale commits is noise.
+concurrency:
+  group: build-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Batch mode, no transfer chatter, and full stack traces when a module breaks.
+  # A runner of a private repository has two cores and 8 GB of memory. Two test JVMs, each with its own PostgreSQL,
+  # fit into that; the default of four, made for a developer's machine, may run out of memory.
+  MAVEN_ARGS: -B -ntp -e -Dproposals.test.forks=2
+
+jobs:
+
+  # ---------------------------------------------------------------------------------------------
+  # The gate: `mvn clean verify`, the same command every contributor runs before a pull request.
+  #
+  # Linux only. The server's tests start a real PostgreSQL from binaries for Linux and macOS, and
+  # Aether Proposals runs in a container (or on a Java runtime on a server), so there is no Windows
+  # build to keep working.
+  # ---------------------------------------------------------------------------------------------
+  build:
+    name: Build (JDK 25, Node.js 22)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    # Only a build that hangs reaches this. A healthy one takes many times as long here as on a developer's machine.
+    timeout-minutes: 240
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # The version of the Dockerfile, so the application is checked with the Node.js that builds the shipped one.
+      # Maven builds the browser application through npm; the build downloads no Node.js of its own.
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          cache: npm
+
+      # `verify` runs the whole chain: the enforcer, Checkstyle, Error Prone with Aether Style Guard and every warning
+      # an error, javac doclint over every visibility, the JavaDoc tool, every server test on PostgreSQL, the tests of
+      # the finished jar, and for the web side the license-header check, ESLint with the TSDoc rules, the type check,
+      # the tests and the Vite build.
+      - name: Build and verify
+        shell: bash
+        run: mvn ${{ env.MAVEN_ARGS }} clean verify 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      # The log of a run is shown to signed-in users only; this note is public.
+      - name: Name the errors
+        if: failure()
+        shell: bash
+        run: |
+          ERRORS="$(grep -aE '^\[ERROR\]|<<< (FAILURE|ERROR)|(^|[ |])FAIL |: FAILED|^not ok|✖' "$RUNNER_TEMP/build.log" | grep -v 'Error fetching link' | head -n 40 | cut -c 1-400 || true)"
+          ERRORS="${ERRORS//'%'/%25}"
+          ERRORS="${ERRORS//$'\r'/}"
+          echo "::error title=Build errors::${ERRORS//$'\n'/%0A}"
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: '**/target/surefire-reports/**'
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------------------------
+  # The long run: every seed of every seeded test.
+  #
+  # Too slow for every pull request. It runs once a week on develop, on every push where a release
+  # is about to happen (main, release and hotfix branches), and on demand.
+  # ---------------------------------------------------------------------------------------------
+  long-run:
+    name: Long run (every seed)
+    if: >-
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' ||
+        startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/hotfix/')))
+    runs-on: ubuntu-latest
+    # As above, with every seed.
+    timeout-minutes: 350
+
+    steps:
+      # A scheduled run starts on the default branch, develop.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          cache: npm
+
+      - name: Build and verify with every seed
+        shell: bash
+        run: mvn ${{ env.MAVEN_ARGS }} clean verify -Dproposals.seeds=all 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      # The log of a run is shown to signed-in users only; this note is public.
+      - name: Name the errors
+        if: failure()
+        shell: bash
+        run: |
+          ERRORS="$(grep -aE '^\[ERROR\]|<<< (FAILURE|ERROR)|(^|[ |])FAIL |: FAILED|^not ok|✖' "$RUNNER_TEMP/build.log" | grep -v 'Error fetching link' | head -n 40 | cut -c 1-400 || true)"
+          ERRORS="${ERRORS//'%'/%25}"
+          ERRORS="${ERRORS//$'\r'/}"
+          echo "::error title=Build errors::${ERRORS//$'\n'/%0A}"
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports-long-run
+          path: '**/target/surefire-reports/**'
+          retention-days: 7

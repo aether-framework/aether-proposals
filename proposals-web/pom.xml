@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2026 Splatgames.de Software and Contributors
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.splatgames.aether.proposals</groupId>
+        <artifactId>proposals-parent</artifactId>
+        <version>0.1.0</version>
+    </parent>
+    <artifactId>proposals-web</artifactId>
+    <name>Aether Proposals Web</name>
+    <description>
+        The browser application, built with Vite and packed as static resources that the server serves.
+    </description>
+
+    <properties>
+        <proposals.automatic.module.name>de.splatgames.aether.proposals.web</proposals.automatic.module.name>
+        <!--
+            The npm executable on the PATH. Node.js 22 or newer must be installed; the build does not download one,
+            so it also works where nodejs.org is unreachable.
+        -->
+        <npm.executable>npm</npm.executable>
+        <!--
+            What the build runs: verify (every check, the tests and the build, the default), or build (the Vite build
+            only, for the jar) when the checks ran elsewhere.
+        -->
+        <proposals.web.script>verify</proposals.web.script>
+        <!-- The jar plugin does not notice a file that is gone. -->
+        <maven.jar.forceCreation>true</maven.jar.forceCreation>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <executable>${npm.executable}</executable>
+                    <skip>${proposals.web.skip}</skip>
+                </configuration>
+                <executions>
+                    <!--
+                        Installs exactly the versions in the root package-lock.json with npm ci, without running any
+                        install script. The install is skipped when node_modules was installed from the same lock file
+                        and workspace manifests (scripts/install-workspace.mjs); deleting node_modules forces it.
+                    -->
+                    <execution>
+                        <id>npm-ci</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>run</argument>
+                                <argument>--silent</argument>
+                                <argument>install:workspace</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <!-- License headers, ESLint with the TSDoc rules, the type check, the tests and the Vite build. -->
+                    <execution>
+                        <id>npm-verify</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>run</argument>
+                                <argument>${proposals.web.script}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <!-- The tests of the repository's own scripts. -->
+                    <execution>
+                        <id>npm-test-scripts</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${maven.multiModuleProjectDirectory}</workingDirectory>
+                            <arguments>
+                                <argument>run</argument>
+                                <argument>--silent</argument>
+                                <argument>test:scripts</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- A web build that lost its page fails here instead of shipping a jar without the application. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>application-is-built</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${proposals.web.skip}</skip>
+                            <rules>
+                                <requireFilesExist>
+                                    <files>
+                                        <file>${project.build.outputDirectory}/static/index.html</file>
+                                    </files>
+                                </requireFilesExist>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- No Java sources, therefore no JavaDoc. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

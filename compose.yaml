@@ -1,0 +1,98 @@
+# Aether Proposals with PostgreSQL.
+#
+#   cp .env.example .env      and set POSTGRES_PASSWORD and PROPOSALS_SECRET_KEY in it
+#   docker compose up -d --wait
+#
+# starts the server on 127.0.0.1:8080 and its database. The README covers upgrades, backups, restores and HTTPS. To run
+# an image built from this checkout instead of the published one, add compose.build.yaml:
+#
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build --wait
+version: "2.4"
+
+services:
+
+  app:
+    # 0.1 follows the fixes of 0.1; 0.1.0 stays on exactly that release. See PROPOSALS_VERSION in .env.example.
+    image: ghcr.io/aether-framework/aether-proposals:${PROPOSALS_VERSION:-0.1}
+    restart: unless-stopped
+    depends_on:
+      db:
+        # The server brings the schema up to date at its start and needs the database for it.
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/proposals
+      SPRING_DATASOURCE_USERNAME: proposals
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the file .env}
+      # Links in mails start with it. See .env.example.
+      PROPOSALS_PUBLIC_ADDRESS: ${PROPOSALS_PUBLIC_ADDRESS:-}
+      # The reverse proxies whose X-Forwarded-For is believed, in CIDR notation; empty believes none. See .env.example.
+      PROPOSALS_TRUSTED_PROXIES: ${PROPOSALS_TRUSTED_PROXIES:-}
+      # Required: 32 random bytes or more in Base64 (openssl rand -base64 32). Waiting mails, authenticator secrets and
+      # provider client secrets are encrypted with it, and the database refuses another key. Earlier keys after a
+      # change go into PROPOSALS_OLD_SECRET_KEYS.
+      PROPOSALS_SECRET_KEY: '${PROPOSALS_SECRET_KEY:?is required, make one with openssl rand -base64 32}'
+      PROPOSALS_OLD_SECRET_KEYS: ${PROPOSALS_OLD_SECRET_KEYS:-}
+      # How long read inbox entries are kept.
+      PROPOSALS_NOTIFICATIONS_RETENTION: ${PROPOSALS_NOTIFICATIONS_RETENTION:-180d}
+      # The mail server; without a host no mail is sent.
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      PROPOSALS_MAIL_FROM: ${PROPOSALS_MAIL_FROM:-}
+      # The token the first-run setup must carry; empty: the server writes one it draws to its log.
+      PROPOSALS_SETUP_TOKEN: ${PROPOSALS_SETUP_TOKEN:-}
+    ports:
+      # This machine only, until PROPOSALS_BIND says otherwise: whoever opens a fresh server first sets it up. Docker
+      # opens published ports past firewalls such as ufw.
+      - "${PROPOSALS_BIND:-127.0.0.1}:${PROPOSALS_PORT:-8080}:8080"
+    networks:
+      - front
+      - database
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # The Java heap takes at most 60 % of it.
+    mem_limit: ${PROPOSALS_MEMORY:-768m}
+    pids_limit: 512
+    # Running requests get up to 30 seconds to finish before the server ends.
+    stop_grace_period: 45s
+
+  db:
+    # A PostgreSQL major version reads only its own files, and the Debian release decides how texts are sorted in the
+    # indexes. Minor versions (18.x) can be renewed at any time.
+    image: postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: proposals
+      POSTGRES_USER: proposals
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the file .env}
+    # No ports: only the server reaches the database, over a network of the two without a way out.
+    networks:
+      - database
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while PostgreSQL creates the database for the first time it listens on its local socket only.
+      test: [ "CMD", "pg_isready", "-h", "127.0.0.1", "-U", "proposals", "-d", "proposals" ]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${POSTGRES_MEMORY:-512m}
+    pids_limit: 256
+    stop_grace_period: 1m
+
+networks:
+  front:
+  database:
+    internal: true
+
+volumes:
+  database:

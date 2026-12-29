@@ -1,0 +1,4 @@
+[a](&#106;avascript:alert(1)) [b](&#x6A;avascript&#58;alert(1)) [c](javascript&colon;alert(1))
+[d]: &#106;&#97;vascript:alert(1)
+
+[ref][d]

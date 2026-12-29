@@ -1,0 +1,13 @@
+{
+  "now": "2026-12-28T12:00:00.000Z",
+  "requests": [
+    {
+      "form": { "name": "Claude on my laptop", "scope": "read", "days": 30 },
+      "body": { "name": "Claude on my laptop", "scope": "read", "expiresAt": "2027-01-27T12:00:00.000Z", "neverExpires": false }
+    },
+    {
+      "form": { "name": "Claude in CI", "scope": "write", "days": 90 },
+      "body": { "name": "Claude in CI", "scope": "write", "expiresAt": "2027-03-28T12:00:00.000Z", "neverExpires": false }
+    }
+  ]
+}

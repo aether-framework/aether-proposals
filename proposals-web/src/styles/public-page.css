@@ -1,0 +1,456 @@
+/*
+ * Copyright (c) 2026 Splatgames.de Software and Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+
+/*
+ * The public pages the server writes for readers without scripts and for link previews: one reading column on the
+ * product's still glass ground, the sheet in strong glass, Markdown in plain tags. Everything is scoped under
+ * `.public-page`, which only exists in a document whose scripts did not run.
+ */
+@layer components {
+  .public-page {
+    --pp-measure: 44rem;
+    min-height: 100vh;
+    padding: 0 1rem 3rem;
+    font-size: var(--text-reading);
+    line-height: var(--text-reading--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  .public-page a {
+    color: var(--accent-text);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .public-page a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .pp-skip {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: var(--card);
+  }
+  .pp-skip:focus {
+    top: 0.75rem;
+  }
+  .pp-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: var(--pp-measure);
+    margin: 0 auto;
+    padding: 1.25rem 0 1rem;
+  }
+  .public-page .pp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--foreground);
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .public-page .pp-sign-in {
+    font-size: var(--text-ui);
+    font-weight: 560;
+    padding: 0.375rem 0.875rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    text-decoration: none;
+  }
+  .public-page .pp-sign-in:hover {
+    background: var(--primary-hover);
+  }
+  .pp-frame {
+    max-width: var(--pp-measure);
+    margin: 0 auto;
+  }
+  .pp-places {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0.5rem 0 1rem;
+  }
+  .public-page .pp-project {
+    color: var(--foreground);
+    font-size: var(--text-section);
+    line-height: var(--text-section--line-height);
+    font-weight: 620;
+    text-decoration: none;
+  }
+  .pp-tabs {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .public-page .pp-tab {
+    font-size: var(--text-ui);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .public-page .pp-tab[aria-current="page"] {
+    background: var(--wash);
+    color: var(--foreground);
+    font-weight: 560;
+  }
+  .pp-sheet {
+    border-radius: 16px;
+    padding: 2rem 2.25rem 2.25rem;
+  }
+  .pp-title {
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: 660;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0 0 0.75rem;
+    overflow-wrap: anywhere;
+  }
+  .pp-lede {
+    color: var(--text-secondary);
+    margin: 0 0 1.25rem;
+  }
+  .pp-state-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.875rem;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+    color: var(--text-secondary);
+    margin: 0 0 1.5rem;
+  }
+  .pp-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    font-size: var(--text-ui);
+    font-weight: 600;
+    color: var(--state-review-text);
+    white-space: nowrap;
+  }
+  .pp-state-closed {
+    color: var(--foreground);
+  }
+  .pp-state-accepted,
+  .pp-state-delivered,
+  .pp-state-resolved {
+    color: var(--state-done-text);
+  }
+  .pp-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+  .pp-number {
+    font-family: var(--font-mono);
+    font-variation-settings: "MONO" 1, "CASL" 0;
+    font-size: var(--text-ui);
+    color: var(--text-secondary);
+  }
+  .pp-quiet {
+    font-size: var(--text-ui);
+    color: var(--muted-foreground);
+  }
+  .pp-empty {
+    color: var(--text-secondary);
+    margin: 1rem 0;
+  }
+  .pp-actions {
+    margin: 1.5rem 0 0;
+    font-size: var(--text-ui);
+    font-weight: 560;
+  }
+  .pp-section-title {
+    font-size: var(--text-section);
+    line-height: var(--text-section--line-height);
+    font-weight: 620;
+    letter-spacing: -0.005em;
+    margin: 2.5rem 0 0.75rem;
+  }
+  .pp-decision {
+    margin: 0 0 1.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    background: var(--wash-quiet);
+  }
+  .pp-decision .pp-section-title {
+    margin: 0 0 0.25rem;
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+  }
+  .pp-decision p {
+    margin: 0;
+  }
+  .pp-reason {
+    margin: 0.5rem 0 0;
+    color: var(--text-secondary);
+  }
+  .pp-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 0 0 1.75rem;
+  }
+  .pp-fields dt {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--muted-foreground);
+  }
+  .pp-fields dd {
+    margin: 0.125rem 0 0;
+    overflow-wrap: anywhere;
+  }
+  .pp-prose {
+    overflow-wrap: break-word;
+  }
+  .pp-prose h2 {
+    font-size: var(--text-section);
+    line-height: var(--text-section--line-height);
+    font-weight: 620;
+    letter-spacing: -0.005em;
+    margin: 2rem 0 0.375rem;
+    scroll-margin-top: 1rem;
+  }
+  .pp-prose > h2:first-child {
+    margin-top: 0.5rem;
+  }
+  .pp-prose h3,
+  .pp-prose h4,
+  .pp-prose h5,
+  .pp-prose h6 {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 620;
+    margin: 1.5rem 0 0.375rem;
+  }
+  .pp-prose p {
+    margin: 0 0 0.875rem;
+  }
+  .pp-prose ul,
+  .pp-prose ol {
+    margin: 0 0 0.875rem;
+    padding-left: 1.25rem;
+  }
+  .pp-prose ul {
+    list-style: disc;
+  }
+  .pp-prose ol {
+    list-style: decimal;
+  }
+  .pp-prose blockquote {
+    margin: 0 0 0.875rem;
+    padding-left: 0.875rem;
+    border-left: 2px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .pp-prose hr {
+    margin: 1.5rem 0;
+    border-color: var(--border);
+  }
+  .pp-fields code,
+  .pp-prose :not(pre) > code {
+    font-size: 0.906em;
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    border-radius: 4px;
+    padding: 0.0625rem 0.25rem;
+  }
+  .pp-prose pre {
+    margin: 0 0 1rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--foreground) 5.5%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    overflow-x: auto;
+  }
+  .pp-prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 0 0 1rem;
+    font-size: var(--text-post);
+  }
+  .pp-prose th,
+  .pp-prose td {
+    padding: 0.375rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .pp-prose img {
+    max-width: 100%;
+    border-radius: 8px;
+  }
+  .pp-plain {
+    white-space: pre-wrap;
+  }
+  .pp-list {
+    list-style: none;
+    margin: 0.5rem -0.75rem 0;
+    padding: 0;
+  }
+  .pp-list li + li {
+    border-top: 1px solid var(--border);
+  }
+  .public-page .pp-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.875rem 0.75rem;
+    border-radius: 12px;
+    color: var(--foreground);
+    text-decoration: none;
+  }
+  .public-page .pp-row:hover {
+    background: var(--wash-quiet);
+  }
+  .pp-row-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .pp-row-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .pp-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.875rem;
+  }
+  .pp-versions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pp-version {
+    padding: 1rem 0;
+  }
+  .pp-version + .pp-version {
+    border-top: 1px solid var(--border);
+  }
+  .pp-version-title {
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    font-weight: 620;
+    margin: 0;
+  }
+  .pp-version-name {
+    margin: 0.375rem 0 0;
+  }
+  .pp-version-message {
+    margin: 0.25rem 0 0;
+    color: var(--text-secondary);
+  }
+  .pp-posts,
+  .pp-replies {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pp-post {
+    padding: 1rem 0 0.25rem;
+  }
+  .pp-posts > .pp-post + .pp-post {
+    border-top: 1px solid var(--border);
+  }
+  .pp-replies {
+    margin-left: 1.5rem;
+  }
+  .pp-post-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin: 0 0 0.375rem;
+    font-size: var(--text-ui);
+    color: var(--muted-foreground);
+  }
+  .pp-author {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .pp-kind {
+    font-weight: 600;
+    color: var(--state-review-text);
+  }
+  .pp-kind-decision {
+    color: var(--state-done-text);
+  }
+  .pp-kind-concern,
+  .pp-kind-settled {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--state-concern-text);
+  }
+  .pp-kind-settled {
+    color: var(--state-done-text);
+  }
+  .pp-passage {
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: var(--wash-quiet);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+  }
+  .pp-passage figcaption {
+    font-size: var(--text-caption);
+    color: var(--muted-foreground);
+  }
+  .pp-passage blockquote {
+    margin: 0.125rem 0 0;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .pp-post .pp-prose {
+    font-size: var(--text-post);
+    line-height: var(--text-post--line-height);
+  }
+  .pp-note {
+    margin: 1.25rem 0 0;
+    line-height: var(--text-ui--line-height);
+    text-align: center;
+    font-size: var(--text-ui);
+    color: var(--text-secondary);
+  }
+  @media (max-width: 40rem) {
+    .public-page {
+      padding: 0 0.75rem 2rem;
+    }
+    .pp-sheet {
+      padding: 1.25rem 1.125rem 1.5rem;
+      border-radius: 14px;
+    }
+    .pp-title {
+      font-size: 1.5rem;
+      line-height: 1.875rem;
+    }
+    .pp-replies {
+      margin-left: 0.875rem;
+    }
+  }
+}

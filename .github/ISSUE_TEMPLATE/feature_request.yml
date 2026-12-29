@@ -1,0 +1,60 @@
+name: ✨ Feature request
+description: Something Aether Proposals should help you do and cannot.
+title: "[Feature]: "
+labels: [ enhancement, needs-triage ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution. A request that starts from what you were trying to do in your
+        project's proposal process is far more likely to end in something that helps everyone.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, who on your team does it, and where does Aether Proposals stop you?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: The behavior you have in mind. A sketch or a screenshot of how another tool does it helps.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Proposals, drafts, versions and the diff
+        - Positions, concerns, reviews and decisions
+        - States, templates and groups
+        - Discussions
+        - Inbox, watches, mail and feeds
+        - Search and saved views
+        - Import and export
+        - Projects, members and invitations
+        - Accounts, sign-in, passkeys and providers
+        - AI agents (MCP endpoint)
+        - Installation and configuration
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do instead today
+      description: Workarounds you use, and why they are not enough.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues for this
+          required: true
+        - label: I am willing to work on this

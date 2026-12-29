@@ -1,0 +1,661 @@
+{
+ "session": {
+  "id": "073f0b10-73ad-4e28-8dd2-972af0ef1e14",
+  "username": "dev",
+  "displayName": "Dev Admin",
+  "email": null,
+  "role": "ADMINISTRATOR",
+  "state": "ACTIVE",
+  "hasPassword": true,
+  "createdAt": "2026-12-26T20:01:51.826561Z",
+  "lastSignInAt": "2026-12-26T20:01:52.856150Z",
+  "version": 0,
+  "required": []
+ },
+ "project": {
+  "key": "xini",
+  "name": "XINI",
+  "visibility": "public",
+  "numberPrefix": "XIP",
+  "numberWidth": 4,
+  "owner": "073f0b10-73ad-4e28-8dd2-972af0ef1e14",
+  "deciders": [
+   "073f0b10-73ad-4e28-8dd2-972af0ef1e14"
+  ],
+  "templateVersion": 1,
+  "createdAt": "2026-12-26T20:01:52.891611Z"
+ },
+ "template": {
+  "version": 1,
+  "definition": {
+   "name": "XINI",
+   "states": [
+    {
+     "key": "draft",
+     "name": "Draft",
+     "kind": "draft",
+     "text": "editable",
+     "description": "Being written."
+    },
+    {
+     "key": "review",
+     "name": "Review",
+     "kind": "review",
+     "text": "editable",
+     "description": "Complete, under discussion."
+    },
+    {
+     "key": "accepted",
+     "name": "Accepted",
+     "kind": "accepted",
+     "text": "amendment",
+     "description": "Decided."
+    },
+    {
+     "key": "implemented",
+     "name": "Implemented",
+     "kind": "delivered",
+     "text": "amendment",
+     "description": "Shipped."
+    },
+    {
+     "key": "rejected",
+     "name": "Rejected",
+     "kind": "closed",
+     "text": "frozen",
+     "description": "Declined."
+    },
+    {
+     "key": "withdrawn",
+     "name": "Withdrawn",
+     "kind": "closed",
+     "text": "frozen",
+     "description": "Dropped."
+    }
+   ],
+   "transitions": [
+    {
+     "from": "draft",
+     "to": "review",
+     "who": [
+      "owner"
+     ],
+     "guards": {
+      "requiredFilled": true,
+      "decisionNote": false,
+      "noOpenObjections": false,
+      "minimumReviewDays": 0
+     },
+     "ask": [
+      "author"
+     ]
+    },
+    {
+     "from": "review",
+     "to": "draft",
+     "who": [
+      "owner"
+     ],
+     "guards": {
+      "requiredFilled": false,
+      "decisionNote": true,
+      "noOpenObjections": false,
+      "minimumReviewDays": 0
+     },
+     "ask": []
+    },
+    {
+     "from": "review",
+     "to": "accepted",
+     "who": [
+      "owner"
+     ],
+     "guards": {
+      "requiredFilled": true,
+      "decisionNote": true,
+      "noOpenObjections": false,
+      "minimumReviewDays": 0
+     },
+     "ask": []
+    },
+    {
+     "from": "review",
+     "to": "rejected",
+     "who": [
+      "owner"
+     ],
+     "guards": {
+      "requiredFilled": false,
+      "decisionNote": true,
+      "noOpenObjections": false,
+      "minimumReviewDays": 0
+     },
+     "ask": []
+    },
+    {
+     "from": "accepted",
+     "to": "implemented",
+     "who": [
+      "owner"
+     ],
+     "guards": {
+      "requiredFilled": false,
+      "decisionNote": false,
+      "noOpenObjections": false,
+      "minimumReviewDays": 0
+     },
+     "ask": []
+    },
+    {
+     "from": "draft",
+     "to": "withdrawn",
+     "who": [
+      "owner"
+     ],
+     "guards": {
+      "requiredFilled": false,
+      "decisionNote": true,
+      "noOpenObjections": false,
+      "minimumReviewDays": 0
+     },
+     "ask": []
+    },
+    {
+     "from": "review",
+     "to": "withdrawn",
+     "who": [
+      "owner"
+     ],
+     "guards": {
+      "requiredFilled": false,
+      "decisionNote": true,
+      "noOpenObjections": false,
+      "minimumReviewDays": 0
+     },
+     "ask": []
+    },
+    {
+     "from": "accepted",
+     "to": "withdrawn",
+     "who": [
+      "owner"
+     ],
+     "guards": {
+      "requiredFilled": false,
+      "decisionNote": true,
+      "noOpenObjections": false,
+      "minimumReviewDays": 0
+     },
+     "ask": []
+    }
+   ],
+   "fields": [
+    {
+     "key": "target",
+     "name": "Target",
+     "type": "text",
+     "choices": [],
+     "requiredFrom": "draft",
+     "help": ""
+    },
+    {
+     "key": "language-level",
+     "name": "Language level",
+     "type": "text",
+     "choices": [],
+     "requiredFrom": null,
+     "help": ""
+    },
+    {
+     "key": "issues",
+     "name": "Issues",
+     "type": "text",
+     "choices": [],
+     "requiredFrom": null,
+     "help": ""
+    },
+    {
+     "key": "author",
+     "name": "Author",
+     "type": "text",
+     "choices": [],
+     "requiredFrom": null,
+     "help": ""
+    },
+    {
+     "key": "created",
+     "name": "Created",
+     "type": "date",
+     "choices": [],
+     "requiredFrom": null,
+     "help": ""
+    }
+   ],
+   "sections": [
+    {
+     "key": "summary",
+     "title": "Summary",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "motivation",
+     "title": "Motivation",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "design",
+     "title": "Design",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "versioning",
+     "title": "Versioning",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "compatibility",
+     "title": "Compatibility",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "security",
+     "title": "Security",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "conformance",
+     "title": "Conformance",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "alternatives",
+     "title": "Alternatives",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "prior-art",
+     "title": "Prior art",
+     "help": "",
+     "requiredFrom": "review"
+    },
+    {
+     "key": "open-questions",
+     "title": "Open questions",
+     "help": "",
+     "requiredFrom": "review"
+    }
+   ],
+   "groups": [
+    {
+     "key": "bonsai",
+     "name": "Bonsai",
+     "description": ""
+    },
+    {
+     "key": "origami",
+     "name": "Origami",
+     "description": ""
+    },
+    {
+     "key": "samurai",
+     "name": "Samurai",
+     "description": ""
+    },
+    {
+     "key": "kanji",
+     "name": "Kanji",
+     "description": ""
+    },
+    {
+     "key": "kabuki",
+     "name": "Kabuki",
+     "description": ""
+    },
+    {
+     "key": "kanna",
+     "name": "Kanna",
+     "description": ""
+    },
+    {
+     "key": "kaizen",
+     "name": "Kaizen",
+     "description": ""
+    }
+   ],
+   "discussion": {
+    "afterDecision": "open"
+   }
+  }
+ },
+ "proposal": {
+  "proposal": {
+   "number": 4,
+   "displayNumber": "XIP-0004",
+   "title": "Attributes",
+   "state": "accepted",
+   "stateName": "Accepted",
+   "stateKind": "accepted",
+   "headRevision": 1,
+   "stateEnteredAt": "2026-12-26T20:01:53.017184Z",
+   "createdAt": "2026-12-26T20:01:53.017184Z",
+   "createdBy": "073f0b10-73ad-4e28-8dd2-972af0ef1e14"
+  },
+  "authors": [
+   "073f0b10-73ad-4e28-8dd2-972af0ef1e14"
+  ],
+  "templateVersion": 1,
+  "text": "amendment",
+  "roles": [
+   "owner",
+   "author",
+   "decider",
+   "participant"
+  ],
+  "transitions": [
+   {
+    "to": "implemented",
+    "name": "Implemented",
+    "kind": "delivered",
+    "who": [
+     "owner"
+    ],
+    "guards": {
+     "requiredFilled": false,
+     "decisionNote": false,
+     "noOpenObjections": false,
+     "minimumReviewDays": 0
+    },
+    "allowed": true,
+    "refusals": [],
+    "ask": [],
+    "askAllowed": false,
+    "askRefusals": []
+   },
+   {
+    "to": "withdrawn",
+    "name": "Withdrawn",
+    "kind": "closed",
+    "who": [
+     "owner"
+    ],
+    "guards": {
+     "requiredFilled": false,
+     "decisionNote": true,
+     "noOpenObjections": false,
+     "minimumReviewDays": 0
+    },
+    "allowed": true,
+    "refusals": [],
+    "ask": [],
+    "askAllowed": false,
+    "askRefusals": []
+   }
+  ],
+  "asks": [],
+  "declined": []
+ },
+ "revisions": [
+  {
+   "number": 1,
+   "title": "Attributes",
+   "message": "import:XIP-0004-attributes.md",
+   "author": {
+    "person": "073f0b10-73ad-4e28-8dd2-972af0ef1e14",
+    "kind": "person",
+    "agent": null
+   },
+   "templateVersion": 1,
+   "createdAt": "2026-12-26T20:01:53.017184Z"
+  }
+ ],
+ "revision": {
+  "number": 1,
+  "templateVersion": 1,
+  "title": "Attributes",
+  "group": "samurai",
+  "fields": [
+   {
+    "key": "target",
+    "name": "Target",
+    "value": "0.2.0"
+   },
+   {
+    "key": "language-level",
+    "name": "Language level",
+    "value": "`#xini 1.1`"
+   },
+   {
+    "key": "issues",
+    "name": "Issues",
+    "value": ""
+   },
+   {
+    "key": "author",
+    "name": "Author",
+    "value": "Erik Pförtner"
+   },
+   {
+    "key": "created",
+    "name": "Created",
+    "value": "2026-12-17"
+   }
+  ],
+  "sections": [
+   {
+    "key": "summary",
+    "title": "Summary",
+    "markdown": "XINI gains attributes: inert, typed data on a declaration, written `#[name(args)]` on the line before it and\n`#![name(args)]` in the header for the whole file. A fixed set of built-in attributes covers deprecation, lint\nsuppression and, in the standard library only, the lifecycle stage of each member; users declare further attributes\nof their own with `attribute name(params)`, and an attribute that is neither built in nor declared is an error.\nAttributes never run code, change no value, and enter as the preview feature `syntax.attributes`."
+   },
+   {
+    "key": "motivation",
+    "title": "Motivation",
+    "markdown": "A `.xini` file can say little about its own declarations. Four gaps, probed on the current build:\n\n**A user library cannot retire a type.** A key has the modifier `deprecated(\"message\")`, but a quantity type, a data\nenum or a restricted type has no modifier slot:\n\n```xini\n#xini 1\ndeprecated(\"use Distance\") unit Length { m = 1 }\n```\n\n```\nerror[XINI1304]: `deprecated` cannot be applied to a unit declaration\n  ╭▸ length.xini:2:1\n  │\n2 │ deprecated(\"use Distance\") unit Length { m = 1 }\n  │ ━\n  ╰╴\n```"
+   },
+   {
+    "key": "design",
+    "title": "Design",
+    "markdown": "### Overview"
+   },
+   {
+    "key": "versioning",
+    "title": "Versioning",
+    "markdown": "- **Feature entry.** Every form of this proposal - attribute lines, `attribute` declarations, `#[...]` in script code -\n  and every Java element is one feature, `syntax.attributes`, which enters at the stage **preview** in release line\n  `0.2`, with the lowest language version 1.1 and the codes `XINI8009` to `XINI8020`. A file uses it with\n  `#feature preview syntax.attributes for 0.2` and the host's grant `preview(\"syntax.attributes\")` or `previewAll()`.\n- **Why preview.** The form is complete, and the standard library uses it from the first day, but declared attributes\n  and their Java view are new to XINI and need one release line of use before they freeze. Experimental would promise\n  to"
+   },
+   {
+    "key": "compatibility",
+    "title": "Compatibility",
+    "markdown": "- **Files.** No file that loads in 0.1.0 changes its values. Every new form is an error in 0.1.0: a `#[` or `#![` line\n  at XINI level is the reserved syntax above, an `attribute` declaration is `XINI1300`, and `#` in script code is\n  `XINI2004`. A file that does not enable the feature sees no attribute and no effect of one: each form is an error\n  there, and the deprecation warnings of attributes are reported only in files that enable the feature while it is\n  not stable.\n- **The reservation must ship.** The guarantee depends on 0.1.0 rejecting `#[` and `#![` lines at XINI level wherever\n  `#` otherwise starts a comment: in the header, in key position, before a section header, inside a unit"
+   },
+   {
+    "key": "security",
+    "title": "Security",
+    "markdown": "- **Authority.** None. An attribute is a literal attached to a declaration. It reads no file, environment, clock or\n  host, runs no code at load, and grants no script mode, opt-in or feature. A `replacement` is checked as syntax and\n  never resolved, so an untrusted file cannot make the loader probe paths or learn whether a file exists. There is\n  no active attribute and no conditional attribute, so the meaning of a declaration never depends on expanding one.\n- **Two consents.** A file's attributes take effect only with its `#feature` line and the host's grant, as XIP-0003\n  requires. The standard library's attributes need neither: they are parsed from the compiled, hash-checked module\n  tex"
+   },
+   {
+    "key": "conformance",
+    "title": "Conformance",
+    "markdown": "The cases live in the group `preview/syntax.attributes/` of XIP-0003, with a `provisional.tsv` that marks the\nexpectations that may change before the feature is stable. At stabilization they move to `core/attributes/`."
+   },
+   {
+    "key": "alternatives",
+    "title": "Alternatives",
+    "markdown": "- **Do nothing.** Stages stay in a table invisible in the text, user libraries cannot retire a type, a unit or a\n  variant, and `#[...]` lines remain comments that look like marks.\n- **Macros or active attributes** that expand or rewrite their target (Rust attribute macros, Nim macro pragmas, Python\n  decorators). They would run code while the data level loads, which today runs in every script mode, and a reader\n  could not tell from the text what a declaration means. Rejected: attributes are inert, and the word \"macro\" is not\n  used for them.\n- **`@name(...)`**, the slot `XINI0050` reserves and the form of script attributes. One spelling across both layers\n  today, but at INI level `@name` "
+   },
+   {
+    "key": "prior-art",
+    "title": "Prior art",
+    "markdown": "- **Rust attributes** ([reference](https://github.com/rust-lang/reference/blob/master/src/attributes.md),\n  [stability attributes](https://github.com/rust-lang/rustc-dev-guide/blob/master/src/stability.md)): outer `#[...]`,\n  inner `#![...]`, inert and active kinds; `unstable` and `stable` only in crates with `staged_api`. XINI takes the\n  form and the reservation of stage marks to the standard library; it avoids active attributes and silent tool names.\n- **Kotlin opt-in** ([opt-in requirements][opt-in-requirements]): libraries declare their own markers. XINI takes \"a\n  mark is declared before it is used\"; it avoids user-defined stages.\n- **Java `@Deprecated` and `@PreviewFeature`** ([`Depre"
+   },
+   {
+    "key": "open-questions",
+    "title": "Open questions",
+    "markdown": "None. The questions of the draft are settled:"
+   }
+  ],
+  "retired": {
+   "fields": {},
+   "sections": {},
+   "groups": [],
+   "empty": true
+  },
+  "message": "import:XIP-0004-attributes.md",
+  "author": {
+   "person": "073f0b10-73ad-4e28-8dd2-972af0ef1e14",
+   "kind": "person",
+   "agent": null
+  },
+  "createdAt": "2026-12-26T20:01:53.017184Z"
+ },
+ "positions": [],
+ "discussion": {
+  "number": 4,
+  "kind": "proposal",
+  "title": null,
+  "proposal": 4,
+  "phase": "open",
+  "lastSeq": 2,
+  "resolution": null,
+  "promotedTo": null,
+  "origin": null,
+  "createdAt": "2026-12-26T20:01:53.017184Z",
+  "createdBy": {
+   "person": "073f0b10-73ad-4e28-8dd2-972af0ef1e14",
+   "kind": "person",
+   "agent": null
+  },
+  "pinned": [],
+  "reviews": [],
+  "decisions": [],
+  "read": {
+   "lastReadSeq": 0,
+   "unreadCount": 0,
+   "firstUnreadSeq": null,
+   "lastSeq": 2
+  }
+ },
+ "posts": {
+  "items": [
+   {
+    "seq": 1,
+    "kind": "comment",
+    "replyTo": null,
+    "author": {
+     "person": "073f0b10-73ad-4e28-8dd2-972af0ef1e14",
+     "kind": "person",
+     "agent": null
+    },
+    "body": "Can a file carry several `#![...]` lines, and does their order matter?",
+    "version": 1,
+    "createdAt": "2026-12-26T20:01:53.254555Z",
+    "editedAt": null,
+    "afterDecision": false,
+    "quote": null,
+    "concern": null,
+    "addressed": null,
+    "hidden": null,
+    "replies": 0
+   },
+   {
+    "seq": 2,
+    "kind": "comment",
+    "replyTo": null,
+    "author": {
+     "person": "073f0b10-73ad-4e28-8dd2-972af0ef1e14",
+     "kind": "person",
+     "agent": null
+    },
+    "body": "As an error, a file written against a newer library stops loading in an older reader. Would a warning by default, with `--strict` turning it into an error, be enough?",
+    "version": 1,
+    "createdAt": "2026-12-26T20:01:53.287713Z",
+    "editedAt": null,
+    "afterDecision": false,
+    "quote": {
+     "section": "summary",
+     "revision": 1,
+     "text": "an attribute that is neither built in nor declared is an error",
+     "prefix": "h `attribute name(params)`, and ",
+     "suffix": ".\nAttributes never run code, cha",
+     "position": {
+      "status": "unchanged",
+      "revision": 1,
+      "section": "summary",
+      "start": 384,
+      "end": 446,
+      "text": "an attribute that is neither built in nor declared is an error",
+      "foundIn": 1,
+      "outdatedIn": null
+     }
+    },
+    "concern": {
+     "state": "open",
+     "note": "",
+     "revision": null,
+     "at": null,
+     "by": null,
+     "decision": null
+    },
+    "addressed": null,
+    "hidden": null,
+    "replies": 0
+   }
+  ],
+  "nextCursor": null,
+  "next": null
+ },
+ "read": {
+  "lastReadSeq": 0,
+  "unreadCount": 0,
+  "firstUnreadSeq": null,
+  "lastSeq": 2
+ },
+ "list": {
+  "items": [
+   {
+    "number": 43,
+    "displayNumber": "XIP-0043",
+    "title": "Value objects on the data level",
+    "state": "draft",
+    "stateName": "Draft",
+    "stateKind": "draft",
+    "headRevision": 1,
+    "stateEnteredAt": "2026-12-26T20:01:53.017184Z",
+    "createdAt": "2026-12-26T20:01:53.017184Z",
+    "createdBy": "073f0b10-73ad-4e28-8dd2-972af0ef1e14"
+   },
+   {
+    "number": 42,
+    "displayNumber": "XIP-0042",
+    "title": "The XIP process",
+    "state": "draft",
+    "stateName": "Draft",
+    "stateKind": "draft",
+    "headRevision": 1,
+    "stateEnteredAt": "2026-12-26T20:01:53.017184Z",
+    "createdAt": "2026-12-26T20:01:53.017184Z",
+    "createdBy": "073f0b10-73ad-4e28-8dd2-972af0ef1e14"
+   },
+   {
+    "number": 41,
+    "displayNumber": "XIP-0041",
+    "title": "Command-line refinements",
+    "state": "draft",
+    "stateName": "Draft",
+    "stateKind": "draft",
+    "headRevision": 1,
+    "stateEnteredAt": "2026-12-26T20:01:53.017184Z",
+    "createdAt": "2026-12-26T20:01:53.017184Z",
+    "createdBy": "073f0b10-73ad-4e28-8dd2-972af0ef1e14"
+   }
+  ],
+  "nextCursor": "41",
+  "next": "/api/v1/projects/xini/proposals?limit=3&cursor=41"
+ }
+}

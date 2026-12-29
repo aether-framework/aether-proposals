@@ -1,0 +1,21 @@
+# Only what the Dockerfile needs: the sources of the jar, the jar of a release in dist/, the health check and the
+# license. A new file at the top is left out until it is listed here, so neither .env nor a backup can end up in an
+# image layer.
+*
+!pom.xml
+!.mvn
+!.npmrc
+!package.json
+!package-lock.json
+!build-config
+!scripts
+!proposals-web
+!proposals-server
+!dist/proposals-server-*.jar
+!deploy/healthcheck.sh
+!LICENSE
+!NOTICE
+**/node_modules
+**/target
+**/*.tsbuildinfo
+**/.env*

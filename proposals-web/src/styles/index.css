@@ -1,0 +1,169 @@
+/*
+ * Copyright (c) 2026 Splatgames.de Software and Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * The stylesheet of the application: Tailwind, the font, the theme variables and their Tailwind mapping, the glass,
+ * and the base rules for the parts of the page the browser draws itself.
+ */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./glass.css";
+@import "./prose.css";
+@import "./public-page.css";
+
+@custom-variant dark (&:is(.dark *));
+/* A window lower than this lets the pages framed to its height scroll as a whole (ui/page-frame.ts). */
+@custom-variant short (@media (max-height: 36rem));
+
+@theme inline {
+  --font-sans: "Recursive", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Recursive", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-text-secondary: var(--text-secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-field-edge: var(--field-edge);
+  --color-ring: var(--ring);
+  --color-accent-text: var(--accent-text);
+  --color-wash: var(--wash);
+  --color-wash-quiet: var(--wash-quiet);
+  --color-glass-hover: var(--glass-hover);
+  --color-glass-selected: var(--glass-selected);
+  --color-glass-band: var(--glass-band);
+  --color-glass-solid: var(--glass-solid);
+  --color-state-review: var(--state-review);
+  --color-state-review-text: var(--state-review-text);
+  --color-state-review-wash: var(--state-review-wash);
+  --color-state-review-edge: var(--state-review-edge);
+  --color-state-done: var(--state-done);
+  --color-state-done-text: var(--state-done-text);
+  --color-state-concern: var(--state-concern);
+  --color-state-concern-text: var(--state-concern-text);
+  --color-state-objection: var(--state-objection);
+  --color-state-objection-text: var(--state-objection-text);
+}
+
+/*
+ * Folding the discussion: the rail slides in at the right edge, and the opened pane unfolds from that edge. Both run
+ * only after the person folds or opens the discussion, and only without reduced motion (`motion-safe:`); the still
+ * state is the end state.
+ */
+@theme {
+  --animate-split-rail: split-rail 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-split-pane: split-pane 320ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes split-rail {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+
+  @keyframes split-pane {
+    from {
+      opacity: 0.4;
+      clip-path: inset(0 0 0 calc(100% - 3.5rem) round 20px);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 20px);
+    }
+  }
+}
+
+@theme inline reference {
+  --text-caption: var(--text-caption);
+  --text-caption--line-height: var(--text-caption--line-height);
+  --text-ui: var(--text-ui);
+  --text-ui--line-height: var(--text-ui--line-height);
+  --text-post: var(--text-post);
+  --text-post--line-height: var(--text-post--line-height);
+  --text-heading: var(--text-heading);
+  --text-heading--line-height: var(--text-heading--line-height);
+  --text-reading: var(--text-reading);
+  --text-reading--line-height: var(--text-reading--line-height);
+  --text-section: var(--text-section);
+  --text-section--line-height: var(--text-section--line-height);
+  --text-title: var(--text-title);
+  --text-title--line-height: var(--text-title--line-height);
+}
+
+/* Counts and dates that line up in columns: the label face with tabular figures. */
+@utility figures {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Identifiers such as a proposal's number: the same face set monospaced, with a slashed zero. */
+@utility ident {
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  font-feature-settings: "kern", "zero";
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    accent-color: var(--accent-text);
+    caret-color: var(--accent-text);
+    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+    scrollbar-width: thin;
+  }
+  /*
+   * The glass background is one window tall and pinned to it; whatever is drawn beyond it (a full-page capture,
+   * print, the overscroll at the bottom) shows the body. It carries the glass's own still ground, so no line appears.
+   */
+  body {
+    @apply font-sans text-foreground antialiased;
+    background-color: var(--glass-ground);
+    background-image: var(--glass-still);
+    background-attachment: fixed;
+    font-feature-settings: "kern";
+    font-variation-settings: "MONO" 0, "CASL" 0;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-variation-settings: "MONO" 1, "CASL" 0;
+    font-feature-settings: "kern", "zero";
+  }
+  ::selection {
+    background: var(--wash);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+}
