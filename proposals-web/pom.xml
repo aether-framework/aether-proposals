@@ -88,7 +88,7 @@
                             </arguments>
                         </configuration>
                     </execution>
-                    <!-- The tests of the repository's own scripts. -->
+                    <!-- The tests of the repository's own scripts; -DskipTests skips them with the others. -->
                     <execution>
                         <id>npm-test-scripts</id>
                         <phase>test</phase>
@@ -96,6 +96,7 @@
                             <goal>exec</goal>
                         </goals>
                         <configuration>
+                            <skip>${skipTests}</skip>
                             <workingDirectory>${maven.multiModuleProjectDirectory}</workingDirectory>
                             <arguments>
                                 <argument>run</argument>
