@@ -82,7 +82,7 @@
         <aether-style-guard.version>0.1.1</aether-style-guard.version>
         <checkstyle.version>14.5.0</checkstyle.version>
         <!-- Migrates stored documents and templates between versions of their format. -->
-        <aether-datafixers.version>1.0.0-rc.1</aether-datafixers.version>
+        <aether-datafixers.version>1.0.0-rc.2</aether-datafixers.version>
         <!-- Renders the Markdown of proposals on the server, with tables, strikethrough and notes. -->
         <commonmark.version>0.33.0</commonmark.version>
         <!-- Computes the differences between two versions of a proposal. -->
