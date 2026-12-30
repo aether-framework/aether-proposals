@@ -21,8 +21,9 @@
  * catalog, under `problem.<name in camel case>`, and every validation rule it names in the member `rule` has one
  * under `rule.<name in camel case>`, filled with the values the document carries (such as `min`). The member `field`
  * names the input the rule checks, so a form marks the right one without reading the English text. The server's own
- * text shows only on an English page; on any other page a refusal the catalog does not know gives `null`, and the
- * caller says it in its own words.
+ * text of a single refusal shows only on an English page; on any other page a refusal the catalog does not know gives
+ * `null`, and the caller says it in its own words. In a list of problems, where no general sentence can stand in for
+ * one of them, a problem the catalog does not know shows in the server's English on every page.
  *
  * @packageDocumentation
  */
@@ -184,8 +185,8 @@ export function ruleEntryText(entry: unknown, t: Translate): string | null {
 
 /**
  * Says a list of problems in the person's language: each entry of `rules` the catalog knows in its own words, the
- * others in the server's English on an English page. On a page in another language the problems the catalog does not
- * know become one line that says how many there are, so nothing is silently dropped and nothing shows in English.
+ * others in the server's own English sentence, on a page in any language. A problem is never hidden or reduced to a
+ * count: an English sentence a person can read, or translate, beats a line that only says something is wrong.
  *
  * @example
  * ```ts
@@ -200,16 +201,7 @@ export function ruleEntryText(entry: unknown, t: Translate): string | null {
  * @returns the lines to show, in order
  */
 export function problemLines(problems: readonly string[], rules: readonly unknown[] | undefined, t: Translate): string[] {
-  const lines: string[] = [];
-  let unknown = 0;
-  problems.forEach((problem, index) => {
-    const said = ruleEntryText(rules?.[index], t);
-    if (said !== null) lines.push(said);
-    else if (speaksServerLanguage()) lines.push(problem);
-    else unknown += 1;
-  });
-  if (unknown > 0) lines.push(t("ruleList.unknown", { count: unknown }));
-  return lines;
+  return problems.map((problem, index) => ruleEntryText(rules?.[index], t) ?? problem);
 }
 
 /**
