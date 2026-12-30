@@ -17,6 +17,7 @@
 
 package de.splatgames.aether.proposals.server.template.change;
 
+import de.splatgames.aether.proposals.server.platform.web.RuleBreach;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -32,7 +33,8 @@ import org.jetbrains.annotations.Unmodifiable;
  *
  * <p>Instances are immutable and thread-safe.
  *
- * @param problems      every reason the step is refused, empty if it is acceptable
+ * @param breaches      every reason the step is refused, each with its rule code, the values its sentence names and
+ *                      the English sentence; empty if the step is acceptable
  * @param stateRenames  the old state key to the new one, for every renamed state, in the order of the changes
  * @param droppedStates the states of the previous version that the next one neither has nor renames; a step that
  *                      drops a state is acceptable only while no proposal is in it
@@ -43,7 +45,7 @@ import org.jetbrains.annotations.Unmodifiable;
  * @since 0.1.0
  * @see TemplateEvolution
  */
-public record EvolutionCheck(@NotNull @Unmodifiable List<String> problems,
+public record EvolutionCheck(@NotNull @Unmodifiable List<RuleBreach> breaches,
                              @NotNull @Unmodifiable Map<String, String> stateRenames,
                              @NotNull @Unmodifiable Set<String> droppedStates,
                              @NotNull @Unmodifiable Set<String> narrowedFields) {
@@ -51,14 +53,14 @@ public record EvolutionCheck(@NotNull @Unmodifiable List<String> problems,
     /**
      * Copies the values, keeping their order.
      *
-     * @param problems      the problems
+     * @param breaches      the problems
      * @param stateRenames  the renamed states
      * @param droppedStates the dropped states
      * @param narrowedFields the narrowed fields without a change
      * @throws NullPointerException if an argument is {@code null} or holds {@code null}
      */
     public EvolutionCheck {
-        problems = List.copyOf(problems);
+        breaches = List.copyOf(breaches);
         stateRenames = Collections.unmodifiableMap(new LinkedHashMap<>(Objects.requireNonNull(stateRenames,
                 "stateRenames")));
         droppedStates = Collections.unmodifiableSet(new LinkedHashSet<>(Objects.requireNonNull(droppedStates,
@@ -68,11 +70,22 @@ public record EvolutionCheck(@NotNull @Unmodifiable List<String> problems,
     }
 
     /**
+     * Returns the English sentences of the problems, in the order of {@link #breaches()}.
+     *
+     * @return the sentences, empty if the step is acceptable
+     */
+    @NotNull
+    @Unmodifiable
+    public List<String> problems() {
+        return RuleBreach.texts(this.breaches);
+    }
+
+    /**
      * Tells whether the step can be taken, apart from proposals in dropped states and values in narrowed fields.
      *
      * @return {@code true} if there are no problems
      */
     public boolean acceptable() {
-        return this.problems.isEmpty();
+        return this.breaches.isEmpty();
     }
 }

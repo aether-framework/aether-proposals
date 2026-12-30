@@ -17,6 +17,7 @@
 
 package de.splatgames.aether.proposals.server.template.change;
 
+import de.splatgames.aether.proposals.server.platform.web.RuleBreach;
 import de.splatgames.aether.proposals.server.template.FieldDefinition;
 import de.splatgames.aether.proposals.server.template.FieldType;
 import de.splatgames.aether.proposals.server.template.GroupDefinition;
@@ -75,6 +76,13 @@ public final class TemplateEvolution {
     /**
      * Checks a step from one template version to the next.
      *
+     * <p>Every problem is a {@link RuleBreach} whose code starts with {@code template-change-} or is
+     * {@code template-part-missing} or {@code template-changes-too-many}. A breach about a change carries its kind as
+     * the API writes it under {@code "change"}, the key it names under {@code "key"}, the part of the template under
+     * {@code "part"} ({@code section}, {@code header-field}, {@code group} or {@code state}) and the part's name under
+     * {@code "name"}, taken from the version that has the key, the current one first; a breach about a new key
+     * carries it under {@code "to"}.
+     *
      * @param previous the current version
      * @param next     the version that is to follow it; assumed valid by itself
      * @param changes  the changes the owner names, in order
@@ -87,9 +95,10 @@ public final class TemplateEvolution {
                                        @NotNull final List<TemplateChange> changes) {
         Objects.requireNonNull(previous, "previous");
         Objects.requireNonNull(next, "next");
-        final List<String> problems = new ArrayList<>();
+        final List<RuleBreach> problems = new ArrayList<>();
         if (changes.size() > CHANGES) {
-            problems.add("A template version lists at most " + CHANGES + " changes, not " + changes.size());
+            problems.add(RuleBreach.of("template-changes-too-many", "A template version lists at most " + CHANGES
+                    + " changes, not " + changes.size(), "max", CHANGES, "count", changes.size()));
         }
         final Map<String, Set<String>> before = keys(previous);
         final Map<String, Set<String>> after = keys(next);
@@ -99,39 +108,46 @@ public final class TemplateEvolution {
         for (final TemplateChange change : changes) {
             Objects.requireNonNull(change, "change");
             final String part = part(change.kind());
-            final String label = "The change " + change.kind().name().toLowerCase(Locale.ROOT)
-                    .replace('_', '-') + " of " + change.from();
+            final Named named = new Named(change, part, name(previous, next, part, change.from()));
             if (!fromSeen.add(part + ":" + change.from())) {
-                problems.add(label + " is listed twice; a key can be changed once per version");
+                problems.add(RuleBreach.of("template-change-twice", named.text("is listed twice; a key can be "
+                        + "changed once per version"), named.values()));
             }
             if (change.kind() == ChangeKind.RETIRE_INVALID_VALUES) {
-                retyped(previous, next, change, label).ifPresent(problems::add);
+                retyped(previous, next, change, named).ifPresent(problems::add);
                 continue;
             }
             if (!before.get(part).contains(change.from())) {
-                problems.add(label + " names a " + singular(part) + " the current version does not have");
+                problems.add(RuleBreach.of("template-change-unknown", named.text("names a " + singular(part)
+                        + " the current version does not have"), named.values()));
             } else if (after.get(part).contains(change.from())) {
-                problems.add(label + " names a " + singular(part) + " the new version still has");
+                problems.add(RuleBreach.of("template-change-still-present", named.text("names a " + singular(part)
+                        + " the new version still has"), named.values()));
             }
             if (change.kind().renames()) {
                 final String to = change.to();
                 if (to == null) {
-                    problems.add(label + " needs the new key");
+                    problems.add(RuleBreach.of("template-change-needs-key", named.text("needs the new key"),
+                            named.values()));
                     continue;
                 }
                 if (!toSeen.add(part + ":" + to)) {
-                    problems.add(label + " leads to " + to + ", which another change leads to as well");
+                    problems.add(RuleBreach.of("template-change-target-shared", named.text("leads to " + to
+                            + ", which another change leads to as well"), named.values("to", to)));
                 }
                 if (!after.get(part).contains(to)) {
-                    problems.add(label + " leads to " + to + ", which the new version does not have");
+                    problems.add(RuleBreach.of("template-change-target-missing", named.text("leads to " + to
+                            + ", which the new version does not have"), named.values("to", to)));
                 } else if (before.get(part).contains(to)) {
-                    problems.add(label + " leads to " + to + ", which the current version already has");
+                    problems.add(RuleBreach.of("template-change-target-taken", named.text("leads to " + to
+                            + ", which the current version already has"), named.values("to", to)));
                 }
                 if (part.equals("states")) {
                     stateRenames.put(change.from(), to);
                 }
             } else if (change.to() != null) {
-                problems.add(label + " retires a key, so it takes no new key");
+                problems.add(RuleBreach.of("template-change-retire-takes-no-key", named.text("retires a key, so "
+                        + "it takes no new key"), named.values()));
             }
         }
         final Set<String> dropped = new LinkedHashSet<>();
@@ -144,8 +160,10 @@ public final class TemplateEvolution {
                 if (part.equals("states")) {
                     dropped.add(key);
                 } else {
-                    problems.add("The " + singular(part) + " " + key + " is missing from the new version; rename "
-                            + "or retire it, so what proposals hold in it is kept");
+                    problems.add(RuleBreach.of("template-part-missing", "The " + singular(part) + " " + key
+                            + " is missing from the new version; rename or retire it, so what proposals hold in it "
+                            + "is kept", "key", key, "part", rulePart(part), "name",
+                            name(previous, next, part, key)));
                 }
             }
         }
@@ -165,27 +183,122 @@ public final class TemplateEvolution {
      * @param previous the current version
      * @param next     the new version
      * @param change   the change
-     * @param label    how sentences name the change
+     * @param named    how breaches name the change and the values they carry
      * @return the problem, empty if the change fits
      */
     @NotNull
-    private static Optional<String> retyped(@NotNull final TemplateDefinition previous,
-                                            @NotNull final TemplateDefinition next,
-                                            @NotNull final TemplateChange change,
-                                            @NotNull final String label) {
+    private static Optional<RuleBreach> retyped(@NotNull final TemplateDefinition previous,
+                                                @NotNull final TemplateDefinition next,
+                                                @NotNull final TemplateChange change,
+                                                @NotNull final Named named) {
         if (change.to() != null) {
-            return Optional.of(label + " keeps the key, so it takes no new key");
+            return Optional.of(RuleBreach.of("template-change-keeps-key", named.text("keeps the key, so it takes no "
+                    + "new key"), named.values()));
         }
         final Optional<FieldDefinition> old = previous.findField(change.from());
         final Optional<FieldDefinition> field = next.findField(change.from());
         if (old.isEmpty() || field.isEmpty()) {
-            return Optional.of(label + " names a header field that both versions must have");
+            return Optional.of(RuleBreach.of("template-change-field-missing", named.text("names a header field "
+                    + "that both versions must have"), named.values()));
         }
         if (!narrows(old.get(), field.get())) {
-            return Optional.of(label + " names a header field whose new definition accepts every value the old one "
-                    + "did");
+            return Optional.of(RuleBreach.of("template-change-field-not-narrowed", named.text("names a header "
+                    + "field whose new definition accepts every value the old one did"), named.values()));
         }
         return Optional.empty();
+    }
+
+    /**
+     * Returns the human name of a part's key: from the current version if it has the key, else from the new one, else
+     * the key itself.
+     *
+     * @param previous the current version
+     * @param next     the new version
+     * @param part     the part, such as {@code sections}
+     * @param key      the key
+     * @return the section's title or the field's, group's or state's name, or the key
+     */
+    @NotNull
+    private static String name(@NotNull final TemplateDefinition previous,
+                               @NotNull final TemplateDefinition next,
+                               @NotNull final String part,
+                               @NotNull final String key) {
+        return name(previous, part, key).or(() -> name(next, part, key)).orElse(key);
+    }
+
+    /**
+     * Returns the human name of a part's key in one version.
+     *
+     * @param template the version
+     * @param part     the part, such as {@code sections}
+     * @param key      the key
+     * @return the name, empty if the version lacks the key
+     */
+    @NotNull
+    private static Optional<String> name(@NotNull final TemplateDefinition template,
+                                         @NotNull final String part,
+                                         @NotNull final String key) {
+        return switch (part) {
+            case "sections" -> template.findSection(key).map(SectionDefinition::title);
+            case "fields" -> template.findField(key).map(FieldDefinition::name);
+            case "groups" -> template.groups().stream().filter(group -> group.key().equals(key)).findFirst()
+                    .map(GroupDefinition::name);
+            default -> template.findState(key).map(StateDefinition::name);
+        };
+    }
+
+    /**
+     * How the breaches about one change name it: the sentence's start and the values every such breach carries.
+     *
+     * @param change the change
+     * @param part   the part it applies to, such as {@code sections}
+     * @param name   the human name of the key it names
+     * @author Erik Pförtner
+     * @since 0.1.2
+     */
+    private record Named(@NotNull TemplateChange change, @NotNull String part, @NotNull String name) {
+
+        /**
+         * Returns the English sentence of a breach about the change.
+         *
+         * @param rest the end of the sentence, after the change is named
+         * @return the sentence
+         */
+        @NotNull
+        String text(@NotNull final String rest) {
+            return "The change " + this.kind() + " of " + this.change.from() + " " + rest;
+        }
+
+        /**
+         * Returns the values of a breach about the change, for {@link RuleBreach#of}.
+         *
+         * @param extra further values, as name and value in turn
+         * @return {@code change}, {@code key}, {@code part} and {@code name} with their values, then {@code extra}
+         */
+        @NotNull
+        Object[] values(@NotNull final Object... extra) {
+            final Object[] values = new Object[8 + extra.length];
+            values[0] = "change";
+            values[1] = this.kind();
+            values[2] = "key";
+            values[3] = this.change.from();
+            values[4] = "part";
+            values[5] = rulePart(this.part);
+            values[6] = "name";
+            values[7] = this.name;
+            System.arraycopy(extra, 0, values, 8, extra.length);
+            return values;
+        }
+
+        /**
+         * Returns the change's kind as the API writes it.
+         *
+         * @return for example {@code retire-section}
+         */
+        @NotNull
+        private String kind() {
+            return this.change.kind().name().toLowerCase(Locale.ROOT).replace('_', '-');
+        }
     }
 
     /**
@@ -263,5 +376,16 @@ public final class TemplateEvolution {
             case "groups" -> "group";
             default -> "state";
         };
+    }
+
+    /**
+     * Returns a part as the member {@code rules} writes it.
+     *
+     * @param part the part, such as {@code fields}
+     * @return {@code section}, {@code header-field}, {@code group} or {@code state}
+     */
+    @NotNull
+    private static String rulePart(@NotNull final String part) {
+        return singular(part).replace(' ', '-');
     }
 }

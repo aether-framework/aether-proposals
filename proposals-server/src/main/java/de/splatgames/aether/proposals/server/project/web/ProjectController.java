@@ -462,8 +462,9 @@ public class ProjectController {
             + "currentVersion), or a state that disappears still holds proposals (state-in-use, with states).")
     @ApiResponse(responseCode = "400", description = Required.DESCRIPTION)
     @ApiResponse(responseCode = "422", description = "The definition or the step from the current version breaks "
-            + "the rules (template-invalid, with problems), or a field's new type or choices refuse values in drafts "
-            + "and no retire-invalid-values change names it (values-invalidated, with fields and proposals).")
+            + "the rules (template-invalid, with problems and, at the same index, their codes as rules), or a "
+            + "field's new type or choices refuse values in drafts and no retire-invalid-values change names it "
+            + "(values-invalidated, with fields and proposals).")
     @ApiResponse(responseCode = "428", description = "The base version is missing.")
     @PutMapping(path = "/projects/{key}/template", consumes = MediaType.APPLICATION_JSON_VALUE)
     public TemplateView publishTemplate(@Parameter(description = "The project key.", example = "xini")

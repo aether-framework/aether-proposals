@@ -247,6 +247,8 @@ public class TemplateImpactService {
         final TemplateDefinition previous = this.templates.require(project.id(), current);
         final EvolutionCheck check = TemplateEvolution.check(previous, next, changes);
         problems.addAll(check.problems());
+        final List<RuleBreach> rules = new ArrayList<>(breaches);
+        rules.addAll(check.breaches());
         final List<StateMove> moves = new ArrayList<>();
         check.stateRenames().forEach((from, to) -> moves.add(new StateMove(from, to, counts.getOrDefault(from, 0))));
         final List<StateMove> blocked = new ArrayList<>();
@@ -262,7 +264,8 @@ public class TemplateImpactService {
         final boolean stale = baseVersion != current;
         final boolean publishable = !stale && problems.isEmpty() && blocked.isEmpty()
                 && refused.proposals().isEmpty();
-        return new TemplateImpact(current, current + 1, stale, problems, List.of(), total, moves, blocked,
+        return new TemplateImpact(current, current + 1, stale, problems,
+                rules.stream().map(RuleBreach::asMember).toList(), total, moves, blocked,
                 refused.proposals().isEmpty() ? List.of() : refused.fields(), refused.proposals(), retirements,
                 this.reviewChanges(project, previous, next, check.stateRenames()), publishable);
     }
