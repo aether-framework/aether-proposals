@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### ✨ Added
+
+- 🐝 `compose.swarm.yaml` runs Aether Proposals as a Docker Swarm stack, such as a stack in Portainer on a Swarm
+  environment, where `compose.yaml` is refused for its `mem_limit`. The README explains the differences.
+
 ## [0.1.1] - 2026-12-30
 
 ### 🔒 Security
