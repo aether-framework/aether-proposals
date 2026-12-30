@@ -151,6 +151,20 @@ describe("problem texts", () => {
     ]);
   });
 
+  it("says what is wrong with the changes of a new template version by the parts' names, never their keys", async () => {
+    const problems = ["The change retire-section of summary names a section the new version still has", "A template version lists at most 200 changes, not 201"];
+    const rules = [
+      { rule: "template-change-still-present", change: "retire-section", key: "summary", part: "section", name: "Summary" },
+      { rule: "template-changes-too-many", max: 200, count: 201 },
+    ];
+    await changeLanguage("de");
+    expect(problemLines(problems, rules, i18n.t)).toEqual([
+      "Der Abschnitt „Summary“ soll umbenannt oder entfernt werden, steht unter dem bisherigen technischen Namen aber noch in der Vorlage. Hol den veröffentlichten Teil mit „Zurückholen“ zurück, statt ihn neu anzulegen, oder entferne die Kopie.",
+      "Eine neue Version kann höchstens 200 Teile auf einmal umbenennen oder entfernen, nicht 201. Veröffentliche erst einen Teil deiner Änderungen, dann den Rest.",
+    ]);
+    for (const line of problemLines(problems, rules, i18n.t)) expect(line).not.toContain("retire-section");
+  });
+
   it("has words for every kind of template part the server names", () => {
     const parts = new Set<string>();
     for (const source of serverSources()) for (const match of source.matchAll(/(?:key|name|help|requiredFrom)\(problems, "([a-z ]+)"/g)) parts.add((match[1] ?? "").replace(/ ([a-z])/g, (_m, letter: string) => letter.toUpperCase()));
