@@ -19,6 +19,7 @@ package de.splatgames.aether.proposals.server.template.change;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import de.splatgames.aether.proposals.server.platform.web.RuleBreach;
 import de.splatgames.aether.proposals.server.template.FieldDefinition;
 import de.splatgames.aether.proposals.server.template.FieldType;
 import de.splatgames.aether.proposals.server.template.SectionDefinition;
@@ -27,6 +28,7 @@ import de.splatgames.aether.proposals.server.template.TemplateDefinition;
 import de.splatgames.aether.proposals.server.template.TransitionDefinition;
 import de.splatgames.aether.proposals.server.template.XiniTemplate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -181,5 +183,163 @@ class TemplateEvolutionTest {
     @NotNull
     private static String rename(@NotNull final String state) {
         return state.equals("review") ? "discussion" : state;
+    }
+
+    /**
+     * Returns the one breach of a check with a code.
+     *
+     * @param check the check
+     * @param rule  the code
+     * @return the values of the breach, with its code under {@code rule}
+     */
+    @NotNull
+    private static Map<String, Object> rule(@NotNull final EvolutionCheck check, @NotNull final String rule) {
+        final List<RuleBreach> found = check.breaches().stream().filter(breach -> breach.rule().equals(rule))
+                .toList();
+        assertThat(found).as("%s in %s", rule, check.problems()).hasSize(1);
+        return found.getFirst().asMember();
+    }
+
+    /**
+     * Returns the values every breach about a change carries, with the code and further values.
+     *
+     * @param rule   the code
+     * @param change the change kind as the API writes it
+     * @param key    the key it names
+     * @param part   the part as rules write it
+     * @param name   the part's human name
+     * @param extra  further values, as name and value in turn
+     * @return the expected member
+     */
+    @NotNull
+    private static Map<String, Object> expected(@NotNull final String rule, @NotNull final String change,
+                                                @NotNull final String key, @NotNull final String part,
+                                                @NotNull final String name, @NotNull final String... extra) {
+        final Map<String, Object> member = new LinkedHashMap<>();
+        member.put("rule", rule);
+        member.put("change", change);
+        member.put("key", key);
+        member.put("part", part);
+        member.put("name", name);
+        for (int index = 0; index < extra.length; index += 2) {
+            member.put(extra[index], extra[index + 1]);
+        }
+        return member;
+    }
+
+    @Test
+    @DisplayName("every problem carries its code and values, and its sentence stands at the same index")
+    void breachesMatchProblems() {
+        final EvolutionCheck check = TemplateEvolution.check(XiniTemplate.definition(), designAs("specification"),
+                List.of(TemplateChange.rename(ChangeKind.RENAME_SECTION, "design", "nowhere"),
+                        TemplateChange.retire(ChangeKind.RETIRE_FIELD, "target")));
+
+        assertThat(check.problems()).isEqualTo(RuleBreach.texts(check.breaches())).hasSize(2);
+        assertThat(check.problems().getFirst()).isEqualTo("The change rename-section of design leads to nowhere, "
+                + "which the new version does not have");
+        assertThat(check.breaches().getFirst().asMember()).containsExactlyEntriesOf(expected(
+                "template-change-target-missing", "rename-section", "design", "section", "Design", "to", "nowhere"));
+    }
+
+    @Test
+    @DisplayName("too many changes name the limit and the count")
+    void tooManyRule() {
+        final List<TemplateChange> changes = new ArrayList<>();
+        for (int index = 0; index <= TemplateEvolution.CHANGES; index++) {
+            changes.add(TemplateChange.rename(ChangeKind.RENAME_SECTION, "design", "specification"));
+        }
+
+        final EvolutionCheck check = TemplateEvolution.check(XiniTemplate.definition(), designAs("specification"),
+                changes);
+
+        assertThat(check.breaches().getFirst().asMember()).isEqualTo(Map.of(
+                "rule", "template-changes-too-many", "max", TemplateEvolution.CHANGES,
+                "count", TemplateEvolution.CHANGES + 1));
+    }
+
+    @Test
+    @DisplayName("each problem of a change has its own code, with the change, the key, the part and its name")
+    void changeRules() {
+        final TemplateDefinition xini = XiniTemplate.definition();
+        final TemplateDefinition spec = designAs("specification");
+
+        assertThat(rule(TemplateEvolution.check(xini, spec, List.of(
+                TemplateChange.rename(ChangeKind.RENAME_SECTION, "design", "specification"),
+                TemplateChange.retire(ChangeKind.RETIRE_SECTION, "design"))), "template-change-twice"))
+                .isEqualTo(expected("template-change-twice", "retire-section", "design", "section", "Design"));
+        assertThat(rule(TemplateEvolution.check(xini, spec, List.of(
+                TemplateChange.retire(ChangeKind.RETIRE_SECTION, "specification"))), "template-change-unknown"))
+                .as("the name comes from the new version when only it has the key")
+                .isEqualTo(expected("template-change-unknown", "retire-section", "specification", "section",
+                        "Specification"));
+        assertThat(rule(TemplateEvolution.check(xini, xini, List.of(
+                TemplateChange.rename(ChangeKind.RENAME_STATE, "ghost", "draft"))), "template-change-unknown"))
+                .isEqualTo(expected("template-change-unknown", "rename-state", "ghost", "state", "ghost"));
+        assertThat(rule(TemplateEvolution.check(xini, xini, List.of(
+                TemplateChange.retire(ChangeKind.RETIRE_FIELD, "target"))), "template-change-still-present"))
+                .isEqualTo(expected("template-change-still-present", "retire-field", "target", "header-field",
+                        "Target"));
+        assertThat(rule(TemplateEvolution.check(xini, xini, List.of(
+                new TemplateChange(ChangeKind.RENAME_GROUP, "bonsai", null))), "template-change-needs-key"))
+                .isEqualTo(expected("template-change-needs-key", "rename-group", "bonsai", "group", "Bonsai"));
+        assertThat(rule(TemplateEvolution.check(xini, spec, List.of(
+                TemplateChange.rename(ChangeKind.RENAME_SECTION, "design", "specification"),
+                TemplateChange.rename(ChangeKind.RENAME_SECTION, "summary", "specification"))),
+                "template-change-target-shared"))
+                .isEqualTo(expected("template-change-target-shared", "rename-section", "summary", "section",
+                        "Summary", "to", "specification"));
+        assertThat(rule(TemplateEvolution.check(xini, spec, List.of(
+                TemplateChange.rename(ChangeKind.RENAME_SECTION, "design", "nowhere"))),
+                "template-change-target-missing"))
+                .isEqualTo(expected("template-change-target-missing", "rename-section", "design", "section",
+                        "Design", "to", "nowhere"));
+        assertThat(rule(TemplateEvolution.check(xini, spec, List.of(
+                TemplateChange.rename(ChangeKind.RENAME_SECTION, "design", "summary"))),
+                "template-change-target-taken"))
+                .isEqualTo(expected("template-change-target-taken", "rename-section", "design", "section",
+                        "Design", "to", "summary"));
+        assertThat(rule(TemplateEvolution.check(xini, spec, List.of(
+                new TemplateChange(ChangeKind.RETIRE_SECTION, "design", "specification"))),
+                "template-change-retire-takes-no-key"))
+                .isEqualTo(expected("template-change-retire-takes-no-key", "retire-section", "design", "section",
+                        "Design"));
+    }
+
+    @Test
+    @DisplayName("each problem of a retire-invalid-values change has its own code")
+    void retypedRules() {
+        final TemplateDefinition xini = XiniTemplate.definition();
+
+        assertThat(rule(TemplateEvolution.check(xini, xini, List.of(
+                new TemplateChange(ChangeKind.RETIRE_INVALID_VALUES, "target", "goal"))), "template-change-keeps-key"))
+                .isEqualTo(expected("template-change-keeps-key", "retire-invalid-values", "target", "header-field",
+                        "Target"));
+        assertThat(rule(TemplateEvolution.check(xini, xini, List.of(
+                TemplateChange.retire(ChangeKind.RETIRE_INVALID_VALUES, "ghost"))), "template-change-field-missing"))
+                .as("the key stands in for the name when neither version has it")
+                .isEqualTo(expected("template-change-field-missing", "retire-invalid-values", "ghost",
+                        "header-field", "ghost"));
+        assertThat(rule(TemplateEvolution.check(xini, xini, List.of(
+                TemplateChange.retire(ChangeKind.RETIRE_INVALID_VALUES, "target"))),
+                "template-change-field-not-narrowed"))
+                .isEqualTo(expected("template-change-field-not-narrowed", "retire-invalid-values", "target",
+                        "header-field", "Target"));
+    }
+
+    @Test
+    @DisplayName("a part missing from the new version names it by its name in the current version")
+    void missingRules() {
+        final TemplateDefinition xini = XiniTemplate.definition();
+        final TemplateDefinition noGroup = new TemplateDefinition(xini.name(), xini.states(), xini.transitions(),
+                xini.fields(), xini.sections(), xini.groups().stream()
+                .filter(group -> !group.key().equals("kaizen")).toList());
+
+        assertThat(rule(TemplateEvolution.check(xini, noGroup, List.of()), "template-part-missing"))
+                .isEqualTo(Map.of("rule", "template-part-missing", "key", "kaizen", "part", "group",
+                        "name", "Kaizen"));
+        assertThat(rule(TemplateEvolution.check(xini, designAs("specification"), List.of()),
+                "template-part-missing"))
+                .isEqualTo(Map.of("rule", "template-part-missing", "key", "design", "part", "section",
+                        "name", "Design"));
     }
 }

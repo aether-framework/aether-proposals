@@ -1,0 +1,108 @@
+# Aether Proposals with PostgreSQL as a Docker Swarm stack, such as a stack in Portainer on a Swarm environment:
+#
+#   docker stack deploy -c compose.swarm.yaml aether-proposals
+#
+# with POSTGRES_PASSWORD and PROPOSALS_SECRET_KEY set in the environment (in Portainer: the stack's environment
+# variables). Without Swarm, use compose.yaml: it binds the server to 127.0.0.1 and waits for a healthy database,
+# which a Swarm stack cannot do.
+#
+# What Swarm does differently, and how this file answers it:
+#
+# - Swarm refuses mem_limit and pids_limit; the memory limits sit under deploy.resources.
+# - Swarm ignores depends_on. The server starts at once, fails while PostgreSQL is still starting, and Swarm starts it
+#   again until the database answers; the first start may take a minute or two.
+# - Swarm cannot bind a published port to one address of the machine. The server's port is published in host mode,
+#   on every address of the machine its task runs on: keep that port closed to the internet in the machine's firewall
+#   and let the reverse proxy on the machine forward to it. Host mode keeps the address a connection comes from, so the
+#   throttles of password guesses see the proxy, and through PROPOSALS_TRUSTED_PROXIES the real client.
+# - The database keeps its data in the volume `database` on the machine its task runs on. On a Swarm with more than
+#   one machine, pin both services to one machine (deploy.placement.constraints, for example node.hostname == myhost),
+#   or a restart on another machine starts with an empty database.
+#
+# The README covers upgrades, backups, restores and HTTPS.
+version: "3.8"
+
+services:
+
+  app:
+    # 0.1 follows the fixes of 0.1; 0.1.0 stays on exactly that release. See PROPOSALS_VERSION in .env.example.
+    image: ghcr.io/aether-framework/aether-proposals:${PROPOSALS_VERSION:-0.1}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/proposals
+      SPRING_DATASOURCE_USERNAME: proposals
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      PROPOSALS_PUBLIC_ADDRESS: ${PROPOSALS_PUBLIC_ADDRESS:-}
+      PROPOSALS_TRUSTED_PROXIES: ${PROPOSALS_TRUSTED_PROXIES:-}
+      # docker stack deploy reads a hyphen in the message of :? as a default, so the message names none.
+      PROPOSALS_SECRET_KEY: '${PROPOSALS_SECRET_KEY:?set PROPOSALS_SECRET_KEY}'
+      PROPOSALS_OLD_SECRET_KEYS: ${PROPOSALS_OLD_SECRET_KEYS:-}
+      PROPOSALS_NOTIFICATIONS_RETENTION: ${PROPOSALS_NOTIFICATIONS_RETENTION:-180d}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      PROPOSALS_MAIL_FROM: ${PROPOSALS_MAIL_FROM:-}
+      PROPOSALS_SETUP_TOKEN: ${PROPOSALS_SETUP_TOKEN:-}
+    ports:
+      - mode: host
+        target: 8080
+        published: ${PROPOSALS_PORT:-8080}
+        protocol: tcp
+    networks:
+      - front
+      - database
+    # The image needs nothing but a writable /tmp. A stack ignores the short tmpfs entry; a tmpfs volume it mounts.
+    read_only: true
+    volumes:
+      - type: tmpfs
+        target: /tmp
+        tmpfs:
+          size: 67108864
+    cap_drop:
+      - ALL
+    stop_grace_period: 45s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          memory: ${PROPOSALS_MEMORY:-768m}
+
+  db:
+    image: postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    environment:
+      POSTGRES_DB: proposals
+      POSTGRES_USER: proposals
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    networks:
+      - database
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-h", "127.0.0.1", "-U", "proposals", "-d", "proposals" ]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    stop_grace_period: 1m
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          memory: ${POSTGRES_MEMORY:-512m}
+
+networks:
+  front:
+    driver: overlay
+  # The database is reachable from the server only.
+  database:
+    driver: overlay
+    internal: true
+
+volumes:
+  database:

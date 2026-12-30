@@ -7,6 +7,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-30
+
+### ✨ Added
+
+- 🐝 `compose.swarm.yaml` runs Aether Proposals as a Docker Swarm stack, such as a stack in Portainer on a Swarm
+  environment, where `compose.yaml` is refused for its `mem_limit`. The README explains the differences.
+
+### 🐛 Fixed
+
+- The preview of a new template version no longer hides problems behind "more problems have no text in this
+  language": every problem of the template's changes is said in English and German, and a problem without a text of
+  its own shows the server's sentence instead of disappearing.
+- Removing a section, header field, group or step in the template editor and adding it again under the same name
+  brings the published part back, with its text in every proposal, instead of retiring it and refusing the new
+  version as a contradiction.
+- A malformed secret key says what is wrong with it (its length, a space, quotes, an invisible or URL-safe character
+  and where), without showing any of its characters. Surrounding quotes are dropped.
+- The first-run setup says where the setup token is found: in the compose file, the Portainer stack or the
+  environment, or in the server's log when none was set.
+
 ## [0.1.1] - 2026-12-30
 
 ### 🔒 Security
@@ -75,6 +95,7 @@ The first public release.
   for reading and changing, and acts with exactly that person's rights; every change is recorded as made by the agent
   for that person.
 
-[Unreleased]: https://github.com/aether-framework/aether-proposals/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/aether-framework/aether-proposals/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/aether-framework/aether-proposals/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/aether-framework/aether-proposals/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/aether-framework/aether-proposals/releases/tag/v0.1.0

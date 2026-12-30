@@ -130,7 +130,7 @@ describe("problem texts", () => {
     expect(problemText(new ApiError({ kind: "invalid", status: 422, properties: { rule: "brand-new-rule" }, detail: "Detail" }), i18n.t)).toBeNull();
   });
 
-  it("says a template's problems in German, with the parts in words, and counts the ones it has no words for", async () => {
+  it("says a template's problems in German, with the parts in words, and shows the server's sentence for the ones it has no words for", async () => {
     const refusal = new ApiError({
       kind: "invalid",
       status: 422,
@@ -146,8 +146,23 @@ describe("problem texts", () => {
     expect(problemLines(list.problems, list.rules, i18n.t)).toEqual([
       "Der Schritt review braucht einen Namen mit 1 bis 120 Zeichen.",
       "Eine Vorlage hat 1 bis 30 Schritte, nicht 0.",
-      "2 weitere Probleme haben in dieser Sprache noch keinen Text. Stell die Seite auf Englisch, um sie zu lesen.",
+      "Something brand new",
+      "Something else new",
     ]);
+  });
+
+  it("says what is wrong with the changes of a new template version by the parts' names, never their keys", async () => {
+    const problems = ["The change retire-section of summary names a section the new version still has", "A template version lists at most 200 changes, not 201"];
+    const rules = [
+      { rule: "template-change-still-present", change: "retire-section", key: "summary", part: "section", name: "Summary" },
+      { rule: "template-changes-too-many", max: 200, count: 201 },
+    ];
+    await changeLanguage("de");
+    expect(problemLines(problems, rules, i18n.t)).toEqual([
+      "Der Abschnitt „Summary“ soll umbenannt oder entfernt werden, steht unter dem bisherigen technischen Namen aber noch in der Vorlage. Hol den veröffentlichten Teil mit „Zurückholen“ zurück, statt ihn neu anzulegen, oder entferne die Kopie.",
+      "Eine neue Version kann höchstens 200 Teile auf einmal umbenennen oder entfernen, nicht 201. Veröffentliche erst einen Teil deiner Änderungen, dann den Rest.",
+    ]);
+    for (const line of problemLines(problems, rules, i18n.t)) expect(line).not.toContain("retire-section");
   });
 
   it("has words for every kind of template part the server names", () => {

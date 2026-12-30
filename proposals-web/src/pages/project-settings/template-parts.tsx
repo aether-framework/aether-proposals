@@ -28,7 +28,7 @@ import { useTranslation } from "react-i18next";
 import type { FieldType, FullTemplate, TemplateField, TemplateGroup, TemplateSection } from "@/api/settings-client.ts";
 import { AREA, Labeled, SELECT } from "@/pages/project-settings/settings-ui.tsx";
 import { TechnicalName } from "@/pages/project-settings/technical-name.tsx";
-import { keyFor, moved, type TemplateDraft, type Tracked } from "@/pages/project-settings/template-model.ts";
+import { FIELD_NAMING, GROUP_NAMING, moved, removedParts, SECTION_NAMING, withAddedPart, type TemplateDraft, type Tracked } from "@/pages/project-settings/template-model.ts";
 import { Button } from "@/ui/button.tsx";
 import { FIELD } from "@/ui/plain-page.tsx";
 
@@ -132,7 +132,8 @@ function Removed({ items, onRestore }: { readonly items: readonly { readonly key
 }
 
 /**
- * A form line that adds a part by its name.
+ * A form line that adds a part by its name. A name of a part removed since the published version brings that part
+ * back instead (see {@link withAddedPart}).
  *
  * @param props - the label and what to do with the name
  * @returns the form
@@ -162,7 +163,7 @@ const replaceAt = <Item,>(items: readonly Tracked<Item>[], index: number, change
   items.map((part, at) => (at === index ? { ...part, item: { ...part.item, ...change } } : part));
 
 const removedOf = <Item extends { readonly key: string }>(parts: readonly Tracked<Item>[], published: readonly Item[], name: (item: Item) => string) =>
-  published.filter((item) => !parts.some((part) => part.origin === item.key)).map((item) => ({ key: item.key, name: name(item) }));
+  removedParts(parts, published).map((item) => ({ key: item.key, name: name(item) }));
 
 /**
  * One card of the part list.
@@ -215,7 +216,7 @@ export function SectionsEditor({ draft, published, onDraft }: PartsProps): React
       />
       <AddLine
         label={t("template.addSection")}
-        onAdd={(title) => set([...draft.sections, { origin: null, item: { key: keyFor(title, draft.sections.map((part) => part.item.key)), title, help: null, requiredFrom: null } }])}
+        onAdd={(title) => set(withAddedPart(draft.sections, published.sections, title, SECTION_NAMING))}
       />
     </div>
   );
@@ -286,7 +287,7 @@ export function FieldsEditor({ draft, published, onDraft }: PartsProps): ReactEl
       />
       <AddLine
         label={t("template.addField")}
-        onAdd={(name) => set([...draft.fields, { origin: null, item: { key: keyFor(name, draft.fields.map((part) => part.item.key)), name, type: "text", choices: [], requiredFrom: null, help: null } }])}
+        onAdd={(name) => set(withAddedPart(draft.fields, published.fields, name, FIELD_NAMING))}
       />
     </div>
   );
@@ -331,7 +332,7 @@ export function GroupsEditor({ draft, published, onDraft }: PartsProps): ReactEl
       />
       <AddLine
         label={t("template.addGroup")}
-        onAdd={(name) => set([...draft.groups, { origin: null, item: { key: keyFor(name, draft.groups.map((part) => part.item.key)), name, description: null } }])}
+        onAdd={(name) => set(withAddedPart(draft.groups, published.groups, name, GROUP_NAMING))}
       />
     </div>
   );

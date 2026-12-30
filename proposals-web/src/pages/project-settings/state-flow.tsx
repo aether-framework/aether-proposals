@@ -36,9 +36,11 @@ import {
   DECIDED_KINDS,
   NO_GUARDS,
   moved,
+  removedParts,
   withMove,
   withMoveChange,
   withNewState,
+  withRestoredState,
   withoutMove,
   withoutState,
   withStateKey,
@@ -162,7 +164,7 @@ export function FlowEditor({ draft, published, onDraft }: FlowProps): ReactEleme
   const [newKind, setNewKind] = useState<StateKind>("review");
   const [targets, setTargets] = useState<Readonly<Record<string, string>>>({});
   const nameOf = (key: string) => draft.states.find((state) => state.item.key === key)?.item.name ?? key;
-  const removed = published.states.filter((state) => !draft.states.some((part) => part.origin === state.key));
+  const removed = removedParts(draft.states, published.states);
   const set = (index: number, change: Partial<TemplateDraft["states"][number]["item"]>) =>
     onDraft({ ...draft, states: draft.states.map((part, at) => (at === index ? { ...part, item: { ...part.item, ...change } } : part)) });
 
@@ -267,7 +269,7 @@ export function FlowEditor({ draft, published, onDraft }: FlowProps): ReactEleme
             {removed.map((state) => (
               <li key={state.key} className="flex items-center gap-3">
                 <span className="min-w-0 flex-1 truncate text-ui">{state.name}</span>
-                <Button variant="ghost" onClick={() => onDraft({ ...draft, states: [...draft.states, { origin: state.key, item: state }], transitions: [...draft.transitions, ...published.transitions.filter((move) => (move.from === state.key || move.to === state.key) && draft.states.some((part) => part.item.key === (move.from === state.key ? move.to : move.from)))] })}>
+                <Button variant="ghost" onClick={() => onDraft(withRestoredState(draft, published, state.key))}>
                   <RotateCcw className="size-4" aria-hidden="true" />
                   {t("template.restore")}
                 </Button>
@@ -281,7 +283,7 @@ export function FlowEditor({ draft, published, onDraft }: FlowProps): ReactEleme
         onSubmit={(event) => {
           event.preventDefault();
           if (newState.trim() === "") return;
-          onDraft(withNewState(draft, newState.trim(), newKind));
+          onDraft(withNewState(draft, newState.trim(), newKind, published));
           setNewState("");
         }}
       >

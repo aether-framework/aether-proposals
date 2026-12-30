@@ -24,11 +24,17 @@ import {
   flowChangesOf,
   isChanged,
   keyFor,
+  removedParts,
+  SECTION_NAMING,
+  FIELD_NAMING,
+  GROUP_NAMING,
+  withAddedPart,
   withMove,
   withMoveChange,
   withNewState,
   withoutMove,
   withoutState,
+  withRestoredState,
   withStateKey,
 } from "@/pages/project-settings/template-model.ts";
 
@@ -122,6 +128,120 @@ describe("the template's working copy", () => {
       }
       expect(changes.filter((change) => change.kind === "retire-section").map((change) => change.from).sort()).toEqual([...removed].sort());
     }
+  });
+});
+
+describe("a part added under the name of one just removed", () => {
+  const withoutDesign = () => {
+    const draft = draftOf(TEMPLATE);
+    return { ...draft, sections: draft.sections.filter((part) => part.origin !== "design") };
+  };
+
+  it("brings the published section back under the typed title instead of retiring it", () => {
+    const draft = withoutDesign();
+    expect(changesOf(draft, TEMPLATE)).toEqual([{ kind: "retire-section", from: "design", to: null }]);
+    const sections = withAddedPart(draft.sections, TEMPLATE.sections, "  design ", SECTION_NAMING);
+    const back = { ...draft, sections };
+    expect(sections.at(-1)).toEqual({ origin: "design", item: { key: "design", title: "design", help: null, requiredFrom: null } });
+    expect(changesOf(back, TEMPLATE)).toEqual([]);
+    expect(removedParts(back.sections, TEMPLATE.sections)).toEqual([]);
+  });
+
+  it("keeps the published help and settings of a section it brings back", () => {
+    const draft = draftOf(TEMPLATE);
+    const without = { ...draft, sections: draft.sections.filter((part) => part.origin !== "motivation") };
+    const sections = withAddedPart(without.sections, TEMPLATE.sections, "Motivation", SECTION_NAMING);
+    expect(sections.at(-1)).toEqual({ origin: "motivation", item: TEMPLATE.sections[0] });
+  });
+
+  it("matches a published part by the key its name would get, too, for fields and groups alike", () => {
+    const fields = withAddedPart([], TEMPLATE.fields, "TARGET VERSION", FIELD_NAMING);
+    expect(fields).toEqual([{ origin: "target", item: { ...TEMPLATE.fields[0], name: "TARGET VERSION" } }]);
+    const byKey = withAddedPart([], TEMPLATE.fields, "Target!", FIELD_NAMING);
+    expect(byKey).toEqual([{ origin: "target", item: { ...TEMPLATE.fields[0], name: "Target!" } }]);
+    const groups = withAddedPart([], TEMPLATE.groups, "core team", GROUP_NAMING);
+    expect(groups).toEqual([{ origin: "core", item: { key: "core", name: "core team", description: null } }]);
+  });
+
+  it("adds a genuinely new section as new, with a free key", () => {
+    const draft = draftOf(TEMPLATE);
+    const sections = withAddedPart(draft.sections, TEMPLATE.sections, "Risks", SECTION_NAMING);
+    expect(sections.at(-1)).toEqual({ origin: null, item: { key: "risks", title: "Risks", help: null, requiredFrom: null } });
+    expect(changesOf({ ...draft, sections }, TEMPLATE)).toEqual([]);
+  });
+
+  it("adds a new section named like one still in the draft as new, never taking the kept one's place", () => {
+    const draft = draftOf(TEMPLATE);
+    const sections = withAddedPart(draft.sections, TEMPLATE.sections, "Design", SECTION_NAMING);
+    expect(sections.at(-1)).toEqual({ origin: null, item: { key: "design-2", title: "Design", help: null, requiredFrom: null } });
+    expect(changesOf({ ...draft, sections }, TEMPLATE)).toEqual([]);
+  });
+
+  it("still retires a removed section", () => {
+    expect(changesOf(withoutDesign(), TEMPLATE)).toEqual([{ kind: "retire-section", from: "design", to: null }]);
+    expect(removedParts(withoutDesign().sections, TEMPLATE.sections).map((item) => item.key)).toEqual(["design"]);
+  });
+
+  it("treats a new part that carries an unclaimed published key as that part, so it never retires a key it keeps", () => {
+    const draft = withoutDesign();
+    const typed = { ...draft, sections: [...draft.sections, { origin: null, item: { key: "design", title: "Entwurf", help: null, requiredFrom: null } }] };
+    expect(changesOf(typed, TEMPLATE)).toEqual([]);
+    expect(removedParts(typed.sections, TEMPLATE.sections)).toEqual([]);
+    const fields = { ...draftOf(TEMPLATE), fields: TEMPLATE.fields.map((item) => ({ origin: null, item: { ...item, name: "Release" } })) };
+    expect(changesOf(fields, TEMPLATE)).toEqual([]);
+  });
+
+  it("never sends a retirement of a key the new definition still has, over seeded edits (seeded)", () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const next = random(seed);
+      let draft = draftOf(TEMPLATE);
+      for (let step = 0; step < 6; step++) {
+        const roll = next();
+        if (roll < 0.35 && draft.sections.length > 0) {
+          const at = Math.floor(next() * draft.sections.length);
+          draft = { ...draft, sections: draft.sections.filter((_, index) => index !== at) };
+        } else if (roll < 0.7) {
+          const names = ["Design", "design", "Motivation", " MOTIVATION ", "Risks"];
+          draft = { ...draft, sections: withAddedPart(draft.sections, TEMPLATE.sections, names[Math.floor(next() * names.length)] ?? "Risks", SECTION_NAMING) };
+        } else if (draft.sections.length > 0) {
+          const at = Math.floor(next() * draft.sections.length);
+          // A new part may get a published key typed in; a kept part gets a key of its own.
+          const origin = draft.sections[at]?.origin ?? null;
+          const keys = origin === null ? ["design", "motivation", "other"] : [`${origin}-renamed`, origin];
+          const key = keys[Math.floor(next() * keys.length)] ?? "other";
+          if (!draft.sections.some((part, index) => index !== at && (part.item.key === key || part.origin === key))) {
+            draft = { ...draft, sections: draft.sections.map((part, index) => (index === at ? { ...part, item: { ...part.item, key } } : part)) };
+          }
+        }
+      }
+      const keys = new Set(definitionOf(draft).sections.map((section) => section.key));
+      const changes = changesOf(draft, TEMPLATE);
+      for (const change of changes) {
+        if (change.kind === "retire-section") expect(keys.has(change.from), `seed ${String(seed)}: retires ${change.from}`).toBe(false);
+        if (change.kind === "rename-section") expect(keys.has(change.from), `seed ${String(seed)}: renames ${change.from} away`).toBe(false);
+      }
+      const removed = removedParts(draft.sections, TEMPLATE.sections).map((item) => item.key);
+      for (const key of removed) expect(keys.has(key), `seed ${String(seed)}: lists ${key} as removed`).toBe(false);
+      for (const section of TEMPLATE.sections) {
+        const accounted = keys.has(section.key) || changes.some((change) => change.from === section.key);
+        expect(accounted, `seed ${String(seed)}: section ${section.key}`).toBe(true);
+      }
+    }
+  });
+
+  it("brings a removed step back with its moves when a step of the same name is added", () => {
+    const without = withoutState(draftOf(TEMPLATE), 1);
+    const back = withNewState(without, "review", "draft", TEMPLATE);
+    expect(back.states.at(-1)).toEqual({ origin: "review", item: { ...TEMPLATE.states[1], name: "review" } });
+    expect(back.transitions).toEqual(withRestoredState(without, TEMPLATE, "review").transitions);
+    expect(back.transitions.map((move) => `${move.from}>${move.to}`).sort()).toEqual(TEMPLATE.transitions.map((move) => `${move.from}>${move.to}`).sort());
+    expect(changesOf(back, TEMPLATE)).toEqual([]);
+    expect(flowChangesOf(back, TEMPLATE)).toEqual([{ kind: "step-renamed", from: "Review", to: "review" }]);
+  });
+
+  it("adds a genuinely new step as new", () => {
+    const added = withNewState(draftOf(TEMPLATE), "Shelved", "closed", TEMPLATE);
+    expect(added.states.at(-1)?.origin).toBeNull();
   });
 });
 

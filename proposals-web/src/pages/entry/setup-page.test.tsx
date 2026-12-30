@@ -366,7 +366,14 @@ describe("first-run setup", () => {
 
   it("tells where the token is when the server drew it and wrote it to its log", async () => {
     renderAt("/setup", { required: true, tokenRequired: true, tokenInLog: true });
-    expect(await screen.findByText(/wrote it to its log when it started/u)).toBeTruthy();
-    expect(screen.queryByText(/The value of PROPOSALS_SETUP_TOKEN/u)).toBeNull();
+    expect(await screen.findByText(/wrote a token to its log at start/u)).toBeTruthy();
+    expect(screen.getByText(/the service's logs in Portainer/u)).toBeTruthy();
+    expect(screen.queryByText(/compose file, its Portainer stack/u)).toBeNull();
+  });
+
+  it("tells where the configured token is set, in words an operator finds it by", async () => {
+    renderAt("/setup", { required: true, tokenRequired: true, tokenInLog: false });
+    expect(await screen.findByText("It is set as PROPOSALS_SETUP_TOKEN in the server's compose file, its Portainer stack or its environment.")).toBeTruthy();
+    expect(screen.queryByText(/wrote a token to its log/u)).toBeNull();
   });
 });

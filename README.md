@@ -90,8 +90,8 @@ together with PostgreSQL:
 
 ```bash
 mkdir aether-proposals && cd aether-proposals
-curl -fsSLO https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.0/compose.yaml
-curl -fsSL https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.0/.env.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.2/compose.yaml
+curl -fsSL https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.2/.env.example -o .env
 # in .env set POSTGRES_PASSWORD (openssl rand -hex 32), PROPOSALS_SECRET_KEY (openssl rand -base64 32)
 # and, if you like, PROPOSALS_SETUP_TOKEN (else the server writes one to its log), then
 docker compose up -d --wait
@@ -129,13 +129,51 @@ Portainer it is the stack's name. The proxy then forwards to `http://app:8080`. 
 
 In **Portainer**, create a stack from `compose.yaml` (paste it, or point the stack at this repository) and set
 `POSTGRES_PASSWORD`, `PROPOSALS_SECRET_KEY` and `PROPOSALS_SETUP_TOKEN` as its environment variables. The file names
-Compose format 2.4, which the older Compose of Portainer reads as well as today's `docker compose` does.
+Compose format 2.4, which the older Compose of Portainer reads as well as today's `docker compose` does. If Portainer
+answers `unsupported options: map[mem_limit:…]`, its environment runs Docker Swarm: take
+[compose.swarm.yaml](compose.swarm.yaml) instead, as the next section describes.
 
 Mail (address confirmations at registration, notifications and daily digests) goes out once an SMTP server is set
 in `.env`: `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT` (default `587`, always STARTTLS), `SPRING_MAIL_USERNAME`,
 `SPRING_MAIL_PASSWORD` and `PROPOSALS_MAIL_FROM`, the sender. These are the settings **Administration > Mail** means
 when it says the mail server "is set in the server's environment"; after a change, `docker compose up -d` restarts the
 server with them. Until a host is set, mails wait and the server works without them.
+
+### 🐝 As a Docker Swarm stack
+
+A Swarm, and Portainer on a Swarm environment, deploys stacks with `docker stack deploy`, which refuses parts of
+`compose.yaml`. [compose.swarm.yaml](compose.swarm.yaml) runs the same image, database and settings as a stack:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.2/compose.swarm.yaml
+export POSTGRES_PASSWORD="$(openssl rand -hex 32)" PROPOSALS_SECRET_KEY="$(openssl rand -base64 32)"
+docker stack deploy -c compose.swarm.yaml aether-proposals
+```
+
+Keep both values: the database keeps the password, and the server refuses to start with another secret key. In
+Portainer, paste the file into a new stack (or point the stack at this repository with the compose path
+`compose.swarm.yaml`) and set the same variables as for `compose.yaml` as the stack's environment variables.
+
+What is different from `compose.yaml`:
+
+- **The port is open on every address of the machine.** A stack cannot bind a port to `127.0.0.1`, so the server
+  answers on port `PROPOSALS_PORT` (default `8080`) of the machine its task runs on. The port is published in host
+  mode: let a reverse proxy forward to it (Caddy: `reverse_proxy <the machine's address>:8080`) and keep it closed to
+  the internet in the machine's firewall. Run the first-run setup right after the first start, or set
+  `PROPOSALS_SETUP_TOKEN`, so nobody else takes the fresh instance.
+- **The proxy's address range.** Host mode keeps the address a connection comes from. A proxy that runs as a container
+  reaches the port from a Docker network, usually inside `172.16.0.0/12`: set `PROPOSALS_TRUSTED_PROXIES` to that
+  range (or the proxy's exact network) so the throttles of password guesses and the security log see the real client.
+- **No waiting for the database.** A stack does not wait for a healthy database: on the first start the server fails
+  a few times while PostgreSQL sets itself up, and Swarm starts it again until it comes up, usually within a minute
+  or two.
+- **One machine for the data.** The database keeps everything in the volume `aether-proposals_database` on the machine
+  its task runs on. On a Swarm with several machines, pin both services to one of them with
+  `deploy.placement.constraints` (for example `node.hostname == myhost`), or a restart elsewhere starts empty.
+
+Updates work as with `compose.yaml`: the image tag `0.1` follows the fixes of 0.1, and **Pull and redeploy** in
+Portainer (or `docker service update --image ghcr.io/aether-framework/aether-proposals:0.1 aether-proposals_app`)
+brings a new one.
 
 ### ☕ Without Docker
 
@@ -312,7 +350,7 @@ above all before the first one:
 | `proposals-web` | The browser application (React, TypeScript, Vite), built into the server jar |
 | `build-config` | Checkstyle and the license header |
 | `deploy` | The health check of the Docker image |
-| `scripts` | The checks of a change, the dev server and seed, the smoke test of the image |
+| `scripts` | The checks of a change, the dev server and seed, the smoke tests of the image with Compose and Swarm |
 
 ## 🧭 Project Status
 
