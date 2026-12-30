@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
+### 🔒 Security
+
+- Aether Datafixers 1.0.0-rc.2, which fixes the security advisories
+  [GHSA-gx87-5wwq-25c4](https://github.com/aether-framework/aether-datafixers/security/advisories/GHSA-gx87-5wwq-25c4) and
+  [GHSA-hr4x-mqh2-ggcv](https://github.com/aether-framework/aether-datafixers/security/advisories/GHSA-hr4x-mqh2-ggcv):
+  data whose lists and maps occur in many places or are nested very deeply could exhaust the memory or the stack of
+  the server. Everyone running 0.1.0 should update.
+
 ## [0.1.0] - 2026-12-29
 
 The first public release.
@@ -65,5 +75,6 @@ The first public release.
   for reading and changing, and acts with exactly that person's rights; every change is recorded as made by the agent
   for that person.
 
-[Unreleased]: https://github.com/aether-framework/aether-proposals/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/aether-framework/aether-proposals/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/aether-framework/aether-proposals/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/aether-framework/aether-proposals/releases/tag/v0.1.0
