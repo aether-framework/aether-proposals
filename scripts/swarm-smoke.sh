@@ -40,12 +40,13 @@ fail() {
 finish() {
   status=$?
   if [ "$status" -ne 0 ]; then
-    docker stack ps --no-trunc "$stack" || true
-    docker service logs --no-task-ids --tail 200 "${stack}_app" || true
-    docker service logs --no-task-ids --tail 50 "${stack}_db" || true
+    # docker service logs can wait for tasks that keep restarting, so every look ends after a minute.
+    timeout 60 docker stack ps --no-trunc "$stack" || true
+    timeout 60 docker service logs --no-task-ids --tail 200 "${stack}_app" || true
+    timeout 60 docker service logs --no-task-ids --tail 50 "${stack}_db" || true
   fi
-  docker stack rm "$stack" >/dev/null 2>&1 || true
-  docker swarm leave --force >/dev/null 2>&1 || true
+  timeout 120 docker stack rm "$stack" >/dev/null 2>&1 || true
+  timeout 60 docker swarm leave --force >/dev/null 2>&1 || true
   rm -rf "${work:?}"
   exit "$status"
 }
@@ -80,7 +81,7 @@ export PROPOSALS_VERSION="$tag" PROPOSALS_PORT="$port" PROPOSALS_SETUP_TOKEN='sw
 POSTGRES_PASSWORD="$(openssl rand -hex 32)"
 PROPOSALS_SECRET_KEY="$(openssl rand -base64 32)"
 export POSTGRES_PASSWORD PROPOSALS_SECRET_KEY
-docker stack deploy --resolve-image never --compose-file "$root/compose.swarm.yaml" "$stack"
+timeout 120 docker stack deploy --resolve-image never --compose-file "$root/compose.swarm.yaml" "$stack"
 
 echo '== The server comes up and takes its first-run setup'
 wait_up 'first start'
@@ -89,7 +90,7 @@ status="$(post /api/v1/setup \
 [ "$status" = 201 ] || fail "the first-run setup answered $status"
 
 echo '== The account survives a restart of the server'
-docker service update --force --quiet "${stack}_app" >/dev/null
+timeout 300 docker service update --force --quiet "${stack}_app" >/dev/null
 wait_up 'after the restart'
 curl --silent --show-error --fail "$url/api/v1/setup" | grep -q '"required":false' || fail 'the account is gone'
 [ "$(post /api/v1/session "{\"login\":\"smoke\",\"password\":\"$password\"}")" = 200 ] || fail 'cannot sign in'

@@ -37,6 +37,14 @@ test("compose.swarm.yaml names no entry a stack refuses or ignores", () => {
   }
 });
 
+test("compose.swarm.yaml names no hyphen in the message of a required variable", () => {
+  // docker stack deploy splits ${NAME:?message} at the first hyphen and takes the rest as a default value: with
+  // "openssl rand -base64 32" in the message, the server got "base64 32" as its secret key.
+  for (const [entry] of swarm.matchAll(/\$\{[A-Z_]+:\?[^}]*\}/g)) {
+    assert.ok(!entry.includes("-"), entry);
+  }
+});
+
 test("compose.swarm.yaml limits the memory of both services", () => {
   assert.equal(swarm.match(/^\s+memory: \$\{(PROPOSALS|POSTGRES)_MEMORY:-\d+m\}$/gm)?.length, 2);
 });
