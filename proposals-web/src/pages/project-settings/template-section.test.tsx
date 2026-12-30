@@ -199,6 +199,73 @@ describe("the template's steps", () => {
     expect(publish).not.toHaveBeenCalled();
   });
 
+  it("brings a removed section back when one of the same title is added, so publishing retires nothing it keeps", async () => {
+    const impact = vi.fn(() => Promise.resolve({ ...IMPACT, stateMoves: [] }));
+    render(<Harness client={fakeClient({ impact })} part="sections" onPublished={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove Design" }));
+    expect(screen.getByRole("button", { name: "Restore" })).toBeDefined();
+    fireEvent.change(screen.getByLabelText("Add a section"), { target: { value: " design " } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a section" }));
+
+    expect(screen.queryByRole("button", { name: "Restore" })).toBeNull();
+    expect(screen.getAllByDisplayValue("design")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "See what changes" }));
+    await screen.findByRole("button", { name: "Publish version 4" });
+    const [, , definition, changes] = impact.mock.calls[0] as unknown as [string, number, typeof TEMPLATE, unknown];
+    expect(changes).toEqual([]);
+    expect(definition.sections.map((section) => section.key)).toEqual(["motivation", "design"]);
+  });
+
+  it("never retires a section whose technical name a new section takes over", async () => {
+    const impact = vi.fn(() => Promise.resolve({ ...IMPACT, stateMoves: [] }));
+    render(<Harness client={fakeClient({ impact })} part="sections" onPublished={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove Design" }));
+    fireEvent.change(screen.getByLabelText("Add a section"), { target: { value: "Entwurf" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a section" }));
+    expect(screen.getByRole("button", { name: "Restore" })).toBeDefined();
+    const keys = screen.getAllByLabelText("Technical name");
+    fireEvent.change(keys[keys.length - 1] as HTMLElement, { target: { value: "design" } });
+
+    expect(screen.queryByRole("button", { name: "Restore" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "See what changes" }));
+    await screen.findByRole("button", { name: "Publish version 4" });
+    const [, , , changes] = impact.mock.calls[0] as unknown as [string, number, typeof TEMPLATE, unknown];
+    expect(changes).toEqual([]);
+  });
+
+  it("adds a genuinely new section as new and still retires a removed one", async () => {
+    const impact = vi.fn(() => Promise.resolve({ ...IMPACT, stateMoves: [] }));
+    render(<Harness client={fakeClient({ impact })} part="sections" onPublished={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove Design" }));
+    fireEvent.change(screen.getByLabelText("Add a section"), { target: { value: "Risks" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a section" }));
+    expect(screen.getByRole("button", { name: "Restore" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "See what changes" }));
+    await screen.findByRole("button", { name: "Publish version 4" });
+    const [, , definition, changes] = impact.mock.calls[0] as unknown as [string, number, typeof TEMPLATE, unknown];
+    expect(changes).toEqual([{ kind: "retire-section", from: "design", to: null }]);
+    expect(definition.sections.map((section) => section.key)).toEqual(["motivation", "risks"]);
+  });
+
+  it("brings a removed step back with its moves when a step of the same name is added", async () => {
+    const impact = vi.fn(() => Promise.resolve({ ...IMPACT, stateMoves: [] }));
+    render(<Harness client={fakeClient({ impact })} part="flow" onPublished={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove Review" }));
+    fireEvent.change(screen.getByLabelText("Name of a new step"), { target: { value: "Review" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a step" }));
+
+    expect(screen.queryByRole("button", { name: "Restore" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "See what changes" }));
+    await screen.findByRole("button", { name: "Publish version 4" });
+    const [, , definition, changes] = impact.mock.calls[0] as unknown as [string, number, typeof TEMPLATE, unknown];
+    expect(changes).toEqual([]);
+    expect(definition.transitions.map((move) => `${move.from}>${move.to}`).sort()).toEqual(["draft>review", "review>accepted"]);
+  });
+
   it("keeps the edits when publishing fails", async () => {
     const impact = vi.fn(() => Promise.resolve(IMPACT));
     const publish = vi.fn(() => Promise.reject(refused("the template changed meanwhile")));

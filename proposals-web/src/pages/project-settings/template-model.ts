@@ -106,6 +106,129 @@ export function definitionOf(draft: TemplateDraft): FullTemplate {
   };
 }
 
+/**
+ * Resolves which published part each part of the working copy stands for. A part added here (origin null) whose key
+ * is a published key no other part comes from is that published part: it keeps the key, so it is neither new nor a
+ * reason to retire the published one. Without this, the editor would send a retirement of a key the new definition
+ * still has, and the server would refuse it.
+ *
+ * @param parts     - the parts of the working copy
+ * @param published - the keys of the published parts of the same kind
+ * @returns the parts, each with the published key it stands for, or null if it is new
+ */
+export function claimedParts<Item extends { readonly key: string }>(parts: readonly Tracked<Item>[], published: readonly string[]): readonly Tracked<Item>[] {
+  const known = new Set(published);
+  const claimed = new Set(parts.flatMap((part) => (part.origin === null ? [] : [part.origin])));
+  return parts.map((part) => {
+    if (part.origin !== null || !known.has(part.item.key) || claimed.has(part.item.key)) return part;
+    claimed.add(part.item.key);
+    return { ...part, origin: part.item.key };
+  });
+}
+
+/**
+ * Lists the published parts no part of the working copy stands for, the ones publishing would retire.
+ *
+ * @param parts     - the parts of the working copy
+ * @param published - the published parts of the same kind
+ * @returns the removed published parts, in their published order
+ */
+export function removedParts<Item extends { readonly key: string }>(parts: readonly Tracked<Item>[], published: readonly Item[]): Item[] {
+  const claimed = claimedParts(parts, published.map((item) => item.key));
+  return published.filter((item) => !claimed.some((part) => part.origin === item.key));
+}
+
+/** How a kind of part is named, so that a part can be added, or brought back, by the name a person types. */
+export interface PartNaming<Item> {
+  /**
+   * Reads a part's name.
+   *
+   * @param item - the part
+   * @returns its name, as a person reads it
+   */
+  readonly nameOf: (item: Item) => string;
+  /**
+   * Gives a part another name and keeps everything else.
+   *
+   * @param item - the part
+   * @param name - the new name
+   * @returns the renamed part
+   */
+  readonly named: (item: Item, name: string) => Item;
+  /**
+   * Makes a new part with nothing set but its key and name.
+   *
+   * @param key  - the new part's key
+   * @param name - its name
+   * @returns the part
+   */
+  readonly fresh: (key: string, name: string) => Item;
+}
+
+/** How a text section is named: by its title. */
+export const SECTION_NAMING: PartNaming<TemplateSection> = {
+  nameOf: (item) => item.title,
+  named: (item, title) => ({ ...item, title }),
+  fresh: (key, title) => ({ key, title, help: null, requiredFrom: null }),
+};
+
+/** How a header field is named; a new one holds text. */
+export const FIELD_NAMING: PartNaming<TemplateField> = {
+  nameOf: (item) => item.name,
+  named: (item, name) => ({ ...item, name }),
+  fresh: (key, name) => ({ key, name, type: "text", choices: [], requiredFrom: null, help: null }),
+};
+
+/** How a group is named. */
+export const GROUP_NAMING: PartNaming<TemplateGroup> = {
+  nameOf: (item) => item.name,
+  named: (item, name) => ({ ...item, name }),
+  fresh: (key, name) => ({ key, name, description: null }),
+};
+
+/**
+ * Finds the removed published part a typed name means: the one with the same name (ignoring case and the spaces
+ * around it), or else the one whose key the name would get.
+ *
+ * @param removed - the removed published parts
+ * @param name    - the typed name
+ * @param nameOf  - reads a part's name
+ * @param key     - the key the name would get
+ * @returns the part, or undefined if the name means a new one
+ */
+function removedNamed<Item extends { readonly key: string }>(removed: readonly Item[], name: string, nameOf: (item: Item) => string, key: string): Item | undefined {
+  const wanted = name.trim().toLowerCase();
+  return removed.find((item) => nameOf(item).trim().toLowerCase() === wanted) ?? removed.find((item) => item.key === key);
+}
+
+/**
+ * Adds a part at the end by the name a person typed. If a published part was removed under that name (or under the
+ * key the name would get), that part comes back instead, with its key, help and settings and the typed name, so
+ * publishing keeps what proposals hold in it rather than retiring it and starting an empty part. A new part gets a
+ * key no part of the working copy has or comes from.
+ *
+ * @example
+ * ```ts
+ * // "design" was published and then removed here
+ * withAddedPart(draft.sections, published.sections, "Design", SECTION_NAMING);
+ * // [..., { origin: "design", item: { key: "design", title: "Design", ... } }]
+ * ```
+ *
+ * @param parts     - the parts of the working copy
+ * @param published - the published parts of the same kind
+ * @param name      - the typed name
+ * @param naming    - how this kind of part is named
+ * @returns the parts with the new or restored part at the end
+ */
+export function withAddedPart<Item extends { readonly key: string }>(parts: readonly Tracked<Item>[], published: readonly Item[], name: string, naming: PartNaming<Item>): Tracked<Item>[] {
+  const typed = name.trim();
+  const taken = [...parts.map((part) => part.item.key), ...parts.flatMap((part) => (part.origin === null ? [] : [part.origin]))];
+  const key = keyFor(typed, taken);
+  const back = removedNamed(removedParts(parts, published), typed, naming.nameOf, key);
+  if (back !== undefined) return [...parts, { origin: back.key, item: naming.named(back, typed) }];
+  return [...parts, { origin: null, item: naming.fresh(key, typed) }];
+}
+
 const keyed = <Item extends { readonly key: string }>(
   parts: readonly Tracked<Item>[],
   published: readonly string[],
@@ -113,8 +236,9 @@ const keyed = <Item extends { readonly key: string }>(
   retire: TemplateChange["kind"] | null,
 ): TemplateChange[] => {
   const changes: TemplateChange[] = [];
+  const claimed = claimedParts(parts, published);
   for (const key of published) {
-    const kept = parts.find((part) => part.origin === key);
+    const kept = claimed.find((part) => part.origin === key);
     if (kept === undefined) {
       if (retire !== null) changes.push({ kind: retire, from: key, to: null });
     } else if (kept.item.key !== key && rename !== null) {
@@ -205,17 +329,44 @@ export function withStateKey(draft: TemplateDraft, index: number, key: string): 
 }
 
 /**
- * Adds a state at the end, reached from nowhere until a move points at it.
+ * Brings a removed published state back at the end, with the published moves between it and the states the working
+ * copy has.
  *
- * @param draft - the working copy
- * @param name  - the state's name
- * @param kind  - what the state means
+ * @param draft     - the working copy
+ * @param published - the published definition
+ * @param key       - the published state's key
+ * @param name      - the name it comes back under, or its published name if omitted
+ * @returns the changed copy, or the same copy if the published definition has no such state
+ */
+export function withRestoredState(draft: TemplateDraft, published: FullTemplate, key: string, name?: string): TemplateDraft {
+  const state = published.states.find((item) => item.key === key);
+  if (state === undefined) return draft;
+  const has = (other: string) => draft.states.some((part) => part.item.key === other);
+  const moves = published.transitions.filter((move) => (move.from === key || move.to === key) && has(move.from === key ? move.to : move.from));
+  return { ...draft, states: [...draft.states, { origin: key, item: { ...state, name: name ?? state.name } }], transitions: [...draft.transitions, ...moves] };
+}
+
+/**
+ * Adds a state at the end, reached from nowhere until a move points at it. If a published state was removed under
+ * that name (ignoring case and the spaces around it), or under the key the name would get, that state comes back
+ * instead, with its kind, text policy and moves and the typed name, so proposals in it keep their step.
+ *
+ * @param draft     - the working copy
+ * @param name      - the state's name
+ * @param kind      - what the state means; a state that comes back keeps its published kind
+ * @param published - the published definition, to bring a removed state back from; without it the state is always new
  * @returns the changed copy
  */
-export function withNewState(draft: TemplateDraft, name: string, kind: StateKind): TemplateDraft {
-  const key = keyFor(name, draft.states.map((state) => state.item.key));
+export function withNewState(draft: TemplateDraft, name: string, kind: StateKind, published?: FullTemplate): TemplateDraft {
+  const typed = name.trim();
+  const taken = [...draft.states.map((state) => state.item.key), ...draft.states.flatMap((state) => (state.origin === null ? [] : [state.origin]))];
+  const key = keyFor(typed, taken);
+  if (published !== undefined) {
+    const back = removedNamed(removedParts(draft.states, published.states), typed, (state) => state.name, key);
+    if (back !== undefined) return withRestoredState(draft, published, back.key, typed);
+  }
   const text = kind === "draft" ? "editable" : DECIDED_KINDS.has(kind) ? "frozen" : "amendment";
-  return { ...draft, states: [...draft.states, { origin: null, item: { key, name, kind, text, description: null } }] };
+  return { ...draft, states: [...draft.states, { origin: null, item: { key, name: typed, kind, text, description: null } }] };
 }
 
 /**
@@ -317,7 +468,8 @@ export function flowChangesOf(draft: TemplateDraft, published: FullTemplate): Fl
   const changes: FlowChange[] = [];
   const current = new Map<string, string>();
   const originOf = new Map<string, string>();
-  for (const part of draft.states) {
+  const states = claimedParts(draft.states, published.states.map((state) => state.key));
+  for (const part of states) {
     if (part.origin !== null) {
       current.set(part.origin, part.item.key);
       originOf.set(part.item.key, part.origin);
@@ -325,7 +477,7 @@ export function flowChangesOf(draft: TemplateDraft, published: FullTemplate): Fl
   }
   const draftName = (key: string) => draft.states.find((part) => part.item.key === key)?.item.name ?? key;
   const publishedName = (key: string) => published.states.find((state) => state.key === key)?.name ?? key;
-  for (const part of draft.states) {
+  for (const part of states) {
     if (part.origin === null) {
       changes.push({ kind: "step-added", step: part.item.name });
     } else if (publishedName(part.origin) !== part.item.name) {

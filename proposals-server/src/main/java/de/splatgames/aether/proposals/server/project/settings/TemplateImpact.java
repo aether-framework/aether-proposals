@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Unmodifiable;
  * @param problems             what is wrong with the definition or the step; publishing is refused while there are any
  * @param rules                the broken rules behind {@code problems}, in the same order, each with its code under
  *                             {@code "rule"} and the values its sentence names, so a client says them in its own
- *                             words; empty when the problems are about the step and carry no code
+ *                             words; one entry for every problem, whether it is about the definition or the step
  * @param proposals            how many proposals the project holds
  * @param stateMoves           the renamed states and how many proposals move with each
  * @param blockedStates        the states the new version drops that still hold proposals; publishing is refused
@@ -59,8 +59,8 @@ public record TemplateImpact(
         @Schema(description = "What is wrong with the definition or the step; publishing is refused while there are "
                 + "any.") @NotNull @Unmodifiable List<String> problems,
         @Schema(description = "The broken rules behind problems, in the same order: each a code under rule, such as "
-                + "name-length, and the values its sentence names, such as part, key and max. Empty when the "
-                + "problems carry no code.") @NotNull @Unmodifiable List<Map<String, Object>> rules,
+                + "name-length or template-part-missing, and the values its sentence names, such as part, key, name "
+                + "and max. One entry for every problem.") @NotNull @Unmodifiable List<Map<String, Object>> rules,
         @Schema(description = "How many proposals the project holds.", example = "12") int proposals,
         @Schema(description = "Renamed states and how many proposals move with each.")
         @NotNull @Unmodifiable List<StateMove> stateMoves,
@@ -83,7 +83,7 @@ public record TemplateImpact(
      * @param nextVersion          the next version
      * @param stale                whether the base version is outdated
      * @param problems             the problems
-     * @param rules                the codes of the problems, or empty
+     * @param rules                the codes of the problems, one for each
      * @param proposals            the number of proposals
      * @param stateMoves           the renamed states
      * @param blockedStates        the dropped states in use

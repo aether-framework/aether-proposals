@@ -465,8 +465,8 @@ public class ProjectService {
             final TemplateDefinition previous = this.templates.require(project.id(), project.templateVersion());
             final EvolutionCheck check = TemplateEvolution.check(previous, next, changes);
             if (!check.acceptable()) {
-                throw ApiException.invalid(ProblemType.TEMPLATE_INVALID, String.join("; ", check.problems()))
-                        .with("problems", check.problems());
+                throw RuleBreach.refusal(ApiException.invalid(ProblemType.TEMPLATE_INVALID,
+                        RuleBreach.joined(check.breaches())), check.breaches());
             }
             final List<String> inUse = this.renames.inUse(project.id(), check.droppedStates());
             if (!inUse.isEmpty()) {

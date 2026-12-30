@@ -16,9 +16,12 @@
 package de.splatgames.aether.proposals.server.project.settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import de.splatgames.aether.proposals.server.person.Actor;
 import de.splatgames.aether.proposals.server.person.PersonId;
+import de.splatgames.aether.proposals.server.platform.web.ApiException;
+import de.splatgames.aether.proposals.server.platform.web.ProblemType;
 import de.splatgames.aether.proposals.server.proposal.position.Stance;
 import de.splatgames.aether.proposals.server.project.NewProject;
 import de.splatgames.aether.proposals.server.project.Project;
@@ -189,6 +192,29 @@ class TemplateImpactTest {
                 List.of());
         assertThat(stale.stale()).isTrue();
         assertThat(stale.publishable()).isFalse();
+    }
+
+    @Test
+    @DisplayName("every problem of the step carries its code at the same index, in the preview and in the refusal "
+            + "of publishing")
+    void stepRules() {
+        final TemplateDefinition noSection = renamed(XiniTemplate.definition(), "review", "review", "prior-art");
+        final List<TemplateChange> changes = List.of(TemplateChange.retire(ChangeKind.RETIRE_SECTION, "design"));
+
+        final TemplateImpact impact = this.impacts.impact(OWNER, this.project.key(), 1, noSection, changes);
+        assertThat(impact.problems()).hasSize(2);
+        assertThat(impact.rules()).hasSameSizeAs(impact.problems());
+        assertThat(impact.rules().get(0)).isEqualTo(Map.of("rule", "template-change-still-present",
+                "change", "retire-section", "key", "design", "part", "section", "name", "Design"));
+        assertThat(impact.rules().get(1)).isEqualTo(Map.of("rule", "template-part-missing", "key", "prior-art",
+                "part", "section", "name", "Prior art"));
+
+        final ApiException refusal = catchThrowableOfType(ApiException.class, () -> this.rig.projects
+                .publishTemplate(OWNER, this.project.key(), 1, noSection, changes));
+        assertThat(refusal.type()).isEqualTo(ProblemType.TEMPLATE_INVALID);
+        assertThat(refusal.properties()).containsEntry("problems", impact.problems())
+                .containsEntry("rules", impact.rules());
+        assertThat(this.rig.projectRows.find(this.project.key()).orElseThrow().templateVersion()).isEqualTo(1);
     }
 
     @Test
