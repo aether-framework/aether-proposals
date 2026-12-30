@@ -1,6 +1,6 @@
 {
   "name": "@aether-proposals/web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "The browser application of Aether Proposals, served by the Aether Proposals server.",
   "license": "Apache-2.0",
