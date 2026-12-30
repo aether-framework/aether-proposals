@@ -2006,10 +2006,6 @@ export const de: Catalog = {
     sections: "Abschnitte",
     groups: "Gruppen",
   },
-  ruleList: {
-    unknown_one: "Ein weiteres Problem hat in dieser Sprache noch keinen Text. Stell die Seite auf Englisch, um es zu lesen.",
-    unknown_other: "{{count}} weitere Probleme haben in dieser Sprache noch keinen Text. Stell die Seite auf Englisch, um sie zu lesen.",
-  },
   problem: {
     versionConflict: "Jemand anderes hat das inzwischen geändert. Lade neu und wiederhole deine Änderung.",
     projectKeyTaken: "Ein anderes Projekt nutzt diesen Schlüssel schon. Wähl einen anderen.",

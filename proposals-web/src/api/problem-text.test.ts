@@ -130,7 +130,7 @@ describe("problem texts", () => {
     expect(problemText(new ApiError({ kind: "invalid", status: 422, properties: { rule: "brand-new-rule" }, detail: "Detail" }), i18n.t)).toBeNull();
   });
 
-  it("says a template's problems in German, with the parts in words, and counts the ones it has no words for", async () => {
+  it("says a template's problems in German, with the parts in words, and shows the server's sentence for the ones it has no words for", async () => {
     const refusal = new ApiError({
       kind: "invalid",
       status: 422,
@@ -146,7 +146,8 @@ describe("problem texts", () => {
     expect(problemLines(list.problems, list.rules, i18n.t)).toEqual([
       "Der Schritt review braucht einen Namen mit 1 bis 120 Zeichen.",
       "Eine Vorlage hat 1 bis 30 Schritte, nicht 0.",
-      "2 weitere Probleme haben in dieser Sprache noch keinen Text. Stell die Seite auf Englisch, um sie zu lesen.",
+      "Something brand new",
+      "Something else new",
     ]);
   });
 

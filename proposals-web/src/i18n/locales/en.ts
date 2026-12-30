@@ -2004,10 +2004,6 @@ export const en = {
     sections: "sections",
     groups: "groups",
   },
-  ruleList: {
-    unknown_one: "One more problem has no text in this language yet. Switch the page to English to read it.",
-    unknown_other: "{{count}} more problems have no text in this language yet. Switch the page to English to read them.",
-  },
   problem: {
     versionConflict: "Someone else changed this in the meantime. Load it again, then repeat your change.",
     projectKeyTaken: "Another project already uses this key. Pick a different one.",
