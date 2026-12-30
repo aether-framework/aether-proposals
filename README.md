@@ -90,8 +90,8 @@ together with PostgreSQL:
 
 ```bash
 mkdir aether-proposals && cd aether-proposals
-curl -fsSLO https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.0/compose.yaml
-curl -fsSL https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.0/.env.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.2/compose.yaml
+curl -fsSL https://raw.githubusercontent.com/aether-framework/aether-proposals/v0.1.2/.env.example -o .env
 # in .env set POSTGRES_PASSWORD (openssl rand -hex 32), PROPOSALS_SECRET_KEY (openssl rand -base64 32)
 # and, if you like, PROPOSALS_SETUP_TOKEN (else the server writes one to its log), then
 docker compose up -d --wait
