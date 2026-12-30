@@ -1,6 +1,6 @@
 {
   "name": "aether-proposals-workspace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "The npm workspace of Aether Proposals: the browser application and the repository's scripts.",
   "license": "Apache-2.0",
