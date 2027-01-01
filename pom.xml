@@ -78,7 +78,7 @@
         <spring-boot.version>4.2.1</spring-boot.version>
         <springdoc.version>3.3.0</springdoc.version>
         <jetbrains-annotations.version>26.1.0</jetbrains-annotations.version>
-        <error-prone.version>2.50.0</error-prone.version>
+        <error-prone.version>2.54.0</error-prone.version>
         <aether-style-guard.version>0.1.1</aether-style-guard.version>
         <checkstyle.version>14.5.0</checkstyle.version>
         <!-- Migrates stored documents and templates between versions of their format. -->
